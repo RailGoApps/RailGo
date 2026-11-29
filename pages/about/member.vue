@@ -99,7 +99,7 @@
 					:src="`https://q1.qlogo.cn/g?b=qq&s=100&nk=${nk}`" class="avatar-xs"></image>
 			</view>
 			<view class="ux-mt-small">
-				<text class="ux-bold ux-text-primary tip-text">可在 center.railgo.dev 进行反馈</text>
+				<text class="ux-bold ux-text-primary tip-text">可在 center.zenglingkun.cn 进行反馈</text>
 			</view>
 		</view>
 		

@@ -1,0 +1,19 @@
+import { IReturn } from '../interface.uts'
+
+export function getSwitchList() : Promise<IReturn> {
+	return new Promise<IReturn>((resolve, _reject) => {
+		resolve([] as string[])
+	})
+}
+
+export function switchIcons(aliasName : String) : Promise<IReturn> {
+	return new Promise<IReturn>((resolve, _reject) => {
+		resolve(false)
+	})
+}
+
+export function restoreIcons() : Promise<IReturn> {
+	return new Promise<IReturn>((resolve, _reject) => {
+		resolve(false)
+	})
+}

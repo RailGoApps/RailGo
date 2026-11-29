@@ -3,13 +3,8 @@
 		<back-header></back-header>
 		<view class="ux-padding" style="padding-top: 0px;">
 			<text class="ux-h2">个性化</text>
-			<!-- #ifdef APP-IOS -->
-			<view style="margin-top: 5rpx;">
-				<text class="ux-color-grey3" style="font-size: 22rpx;">Apple端暂仅支持修改应用内的图标。</text>
-			</view>
-			<!-- #endif -->
 		</view>
-		<view class="ux-pl ux-pr">
+		<view v-if="!isIOS" class="ux-pl ux-pr">
 			<uni-section type="line" style="background-color: transparent;" title-font-size="35rpx" title="图标"></uni-section>
 			
 			<view class="icon-flex-container">
@@ -227,6 +222,7 @@ import RailgoLoader from "@/components/railgo-loader/railgo-loader.vue";
 		},
 		data() {
 			return {
+				isIOS: uni.getSystemInfoSync().platform === 'ios',
 				items: [],
 				search: uni.getStorageSync("search"),
 				nowIcon: uni.getStorageSync("nowIcon"),
