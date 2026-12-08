@@ -2,7 +2,7 @@
 	<view class="ux-bg-grey5" style="height:100vh;">
 	<back-header></back-header>
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">实时测速</text>
+			<text class="ux-h2">{{ $t('speed.title') }}</text>
 		</view>
 
 		<view class="ux-padding ux-bg-grey5">
@@ -10,47 +10,47 @@
 			<view class="speed-card">
 				<view class="accuracy-btn" @click="toggleAccuracy">
 					<view class="btn-circle" :class="{'is-high-accuracy': isHighAccuracy}">
-						<text v-if="!isHighAccuracy" class="btn-text">低</text>
-						<text v-if="isHighAccuracy" class="btn-text">高</text>
+						<text v-if="!isHighAccuracy" class="btn-text">{{ $t('speed.normal') }}</text>
+						<text v-if="isHighAccuracy" class="btn-text">{{ $t('speed.high') }}</text>
 					</view>
 				</view>
 
 				<text class="speed-text">{{speed}}</text>
 				<text class="unit-text">km/h</text>
-				<view class="label-text">您的速度</view>
+				<view class="label-text">{{ $t('speed.current') }}</view>
 			</view>
 
 			<view class="info-card">
 				<view class="info-item">
-					<text class="label-bold">经度</text>
+					<text class="label-bold">{{ $t('speed.longitude') }}</text>
 					<text class="info-value">{{longitude}}</text>
 				</view>
 				<view class="info-item">
-					<text class="label-bold">纬度</text>
+					<text class="label-bold">{{ $t('speed.latitude') }}</text>
 					<text class="info-value">{{latitude}}</text>
 				</view>
 				<view class="info-item">
-					<text class="label-bold">海拔</text>
+					<text class="label-bold">{{ $t('speed.altitude') }}</text>
 					<text class="info-value">{{altitude}}m</text>
 				</view>
 				<view class="info-item">
-					<text class="label-bold">半球</text>
-					<text class="info-value">{{hemisphere_lat}} {{hemisphere_lon}}</text>
+					<text class="label-bold">{{ $t('speed.hemisphere') }}</text>
+					<text class="info-value">{{ $t('speed.' + hemisphere_lat) }} {{ $t('speed.' + hemisphere_lon) }}</text>
 				</view>
 				<view class="info-item">
-					<text class="label-bold">卫星数</text>
+					<text class="label-bold">{{ $t('speed.satellites') }}</text>
 					<text class="info-value">{{satellites}}</text>
 				</view>
 				<view class="info-item">
-					<text class="label-bold">定位方式</text>
-					<text class="info-value">{{locationProvider}}</text>
+					<text class="label-bold">{{ $t('speed.provider') }}</text>
+					<text class="info-value">{{ ['unknown', 'system', 'network'].includes(locationProvider) ? $t('speed.' + locationProvider) : locationProvider }}</text>
 				</view>
 			</view>
 			
 			<br>
 			<view class="ux-padding-small ux-mb ux-h6 ux-text-center"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
-				<text class="ux-bold">定位服务由系统提供，测速信息仅供参考<br>我们推荐您使用我们专为测速开发的软件RailVelo，进群了解详情：693025014</text>
+				<text class="ux-bold">{{ $t('speed.notice') }}<br>{{ $t('speed.recommend') }}</text>
 			</view>
 		</view>
 	</view>
@@ -68,9 +68,9 @@
 				"latitude": 0,
 				"altitude": 0,
 				"satellites": 0,
-				"locationProvider": "未知",
-				"hemisphere_lat": "未知",
-				"hemisphere_lon": "未知",
+				"locationProvider": 'unknown',
+				"hemisphere_lat": 'unknown',
+				"hemisphere_lon": 'unknown',
 				"isHighAccuracy": false,
 				"speedHistory": [], 
 				"HISTORY_SIZE": 10,
@@ -95,7 +95,7 @@
 					this.startSpeedUpdate();
 				}, 200);
 				uni.showToast({
-					title: this.isHighAccuracy ? '已切换至高精度模式' : '已切换至普通精度模式',
+					title: this.$t(this.isHighAccuracy ? 'speed.highAccuracy' : 'speed.normalAccuracy'),
 					icon: 'none'
 				});
 			},
@@ -130,7 +130,7 @@
 					fail: (errMsg) => {
 						console.error('鸿蒙定位失败:', errMsg);
 						uni.showToast({
-							title: '定位失败',
+							title: this.$t('speed.locationError'),
 							icon: 'error'
 						});
 					}
@@ -144,12 +144,12 @@
 						longitude: p.coords.longitude,
 						latitude: p.coords.latitude,
 						altitude: p.coords.altitude,
-						sourceType: '系统定位'
+						sourceType: 'system'
 					});
 				}, (e) => {
 					console.error('获取地理位置失败:', e.message);
 					uni.showToast({
-						title: '定位失败',
+						title: this.$t('speed.locationError'),
 						position: "bottom"
 					});
 				}, {
@@ -170,13 +170,13 @@
 							latitude: res.latitude,
 							altitude: res.altitude,
 							satellites: res.satellites || 0,
-							sourceType: '系统定位'
+							sourceType: 'system'
 						});
 					},
 					fail: (err) => {
 						console.error('获取地理位置失败:', err);
 						uni.showToast({
-							title: '定位失败',
+							title: this.$t('speed.locationError'),
 							position:"bottom"
 						});
 					}
@@ -219,8 +219,8 @@
 				// 5. 更新经纬度和半球信息
 				this.longitude = data.longitude.toFixed(6);
 				this.latitude = data.latitude.toFixed(6);
-				this.hemisphere_lat = data.latitude >= 0 ? '北半球' : '南半球';
-				this.hemisphere_lon = data.longitude >= 0 ? '东半球' : '西半球';
+				this.hemisphere_lat = data.latitude >= 0 ? 'north' : 'south';
+				this.hemisphere_lon = data.longitude >= 0 ? 'east' : 'west';
 
 				// 6. 更新海拔、卫星数、定位方式
 				this.altitude = data.altitude ? data.altitude.toFixed(1) : '0';
@@ -233,7 +233,7 @@
 				// #ifndef APP-PLUS
 				// 非 Android/iOS 平台使用系统提供的数据（含鸿蒙）
 				this.satellites = data.satellites || 0;
-				this.locationProvider = data.locationProvider || data.sourceType || '系统定位';
+				this.locationProvider = data.locationProvider || data.sourceType || 'system';
 				// #endif
 			},
 			getAndroidLocationInfo() {
@@ -266,7 +266,7 @@
 								// 获取定位方式
 								const locProvider = plus.android.invoke(lastLocation, "getProvider");
 								if (locProvider) {
-									this.locationProvider = locProvider === 'gps' ? 'GPS' : (locProvider === 'network' ? '网络' : locProvider);
+									this.locationProvider = locProvider === 'gps' ? 'GPS' : (locProvider === 'network' ? 'network' : locProvider);
 								}
 								break;
 							}
@@ -325,9 +325,11 @@
 	}
 
 	.btn-circle {
-		width: 60rpx;
+		min-width: 60rpx;
+		padding: 0 10rpx;
+		box-sizing: border-box;
 		height: 60rpx;
-		border-radius: 50%;
+		border-radius: 30rpx;
 		background-color: #114598;
 		display: flex;
 		justify-content: center;

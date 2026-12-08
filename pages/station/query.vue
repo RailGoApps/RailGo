@@ -4,11 +4,11 @@
 		<back-header></back-header>
 
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">车站查询</text>
+			<text class="ux-h2">{{ $t('station.queryTitle') }}</text>
 		</view>
 		<!-- headers end -->
 		<view class="ux-padding ux-bg-grey5">
-			<text class="ux-h6">选择车站</text>
+			<text class="ux-h6">{{ $t('station.selectStation') }}</text>
 			<navigator url="/pages/station/commonSelect?resultPlace=station_query_field">
 				<view class="ux-bg-white ux-border-radius-small ux-padding-small ux-mt-small">
 					<view class="ux-flex ux-space-between ux-align-items-center">
@@ -21,19 +21,19 @@
 			<!--
 			<view>
 				<switch class="ux-pb-small" color="#114598" style="transform:scale(0.7);margin-left:-1vh;" @change="vague"/>
-				<text class="va">查询同城车站</text>
+				<text class="va">{{ $t('station.sameCityStations') }}</text>
 			</view>
 			-->
 			<button type="primary" style="background-color:#114598;color:#ffffff;" hover-class="ux-tap"
-				@click="jumpToResult()">查询</button>
+				@click="jumpToResult()">{{ $t('station.search') }}</button>
 			<br>
 			<view class="ux-text-center ux-padding-small ux-mb ux-h6"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
-				<text class="ux-bold">信息仅供参考 请以实际为准</text>
+				<text class="ux-bold">{{ $t('station.disclaimer') }}</text>
 			</view>
 			<br>
 			<view class="ux-flex ux-row ux-justify-content-center">
-				<text class="ux-text-small ux-opacity-4">—— 数据来源: RailGo.Parser ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('station.dataSource') }}</text>
 			</view>
 		</view>
 		</view>
@@ -67,7 +67,7 @@
 				if (this.keyword == "") {
 					uni.showToast({
 						icon: "none",
-						title: "不允许输入空值"
+						title: this.$t('station.emptyQuery')
 					})
 				}
 				uni.navigateTo({

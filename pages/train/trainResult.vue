@@ -17,13 +17,13 @@
 					<!-- 胶囊：左=交路类型（透底描边），右=列车类型（实心），双边 -2px 重叠；无交路类型时单颗实心徽章 -->
 					<view v-if="carData.diagramType">
 						<text class="ux-text-small" style="padding:5rpx 5rpx 5rpx 10rpx;"
-							:style="'border-top-left-radius:38rpx;border-bottom-left-radius:38rpx;border:solid '+cardColor+' 2px;color:'+cardColor">{{carData.diagramType || ''}}</text>
+							:style="'border-top-left-radius:38rpx;border-bottom-left-radius:38rpx;border:solid '+cardColor+' 2px;color:'+cardColor">{{ formatWorkingType(carData.diagramType) }}</text>
 						<text class="ux-text-small" style="padding:5rpx 10rpx 5rpx 5rpx;margin-left:-2px;"
-							:style="'border-top-right-radius:38rpx;border-bottom-right-radius:38rpx;color:#ffffff;background-color:'+cardColor+';border:solid '+cardColor+' 2px;'">{{carData.type || ''}}</text>
+							:style="'border-top-right-radius:38rpx;border-bottom-right-radius:38rpx;color:#ffffff;background-color:'+cardColor+';border:solid '+cardColor+' 2px;'">{{ formatTrainType(carData.type) }}</text>
 					</view>
 					<view v-if="!carData.diagramType && carData.type">
 						<text class="ux-badge ux-text-small ux-color-white" style="padding:5rpx 15rpx;"
-							:style="'background-color:'+cardColor">{{carData.type || ''}}</text>
+							:style="'background-color:'+cardColor">{{ formatTrainType(carData.type) }}</text>
 					</view>
 				</view>
 				<view class="ux-flex ux-space-between ux-pl ux-pr ux-color-white"
@@ -40,31 +40,31 @@
 			<view class="ux-flex result-actions" style="margin-top:36rpx;align-items:stretch;">
 				<view class="ux-flex1 ux-flex ux-align-items-center ux-justify-content-center ux-h6"
 					style="height:76rpx;box-sizing:border-box;background-color:#e9eef5;border:2rpx solid #114598;border-radius:10rpx;color:#114598;">
-					<text class="ux-bold">信息仅供参考 请以实际为准</text>
+					<text class="ux-bold">{{ $t('train.disclaimer') }}</text>
 				</view>
 				<button class="ux-color-white ux-bg-primary" size="mini"
 					style="margin:0 0 0 20rpx;border-radius:10rpx;height:76rpx;padding:0 40rpx;box-sizing:border-box;"
 					@click="addToMyRoute" hover-class="ux-tap">
 					<view class="ux-flex ux-align-items-center ux-justify-content-center" style="height:100%;">
 						<text class="icon" style="font-size: 24rpx;">&#xe1b7;</text>
-						<text style="margin-left: 8rpx;">加入行程</text>
+						<text style="margin-left: 8rpx;">{{ $t('train.addToTrip') }}</text>
 					</view>
 				</button>
 			</view>
 			<view v-if="carData.rundays && !carData.rundays.includes(date)">
 				<view class="ux-padding-small ux-h6 ux-text-center ux-mt-small"
 					style="background-color:#f8eceb;border:1px solid #c0392b;border-radius:10rpx;color:#c0392b;">
-					<text class="ux-bold">此车次在选定日期计划不开行 请注意核对信息</text>
+					<text class="ux-bold">{{ $t('train.noServiceOnDate') }}</text>
 				</view>
 			</view>
 			<view v-if="!isWide" class="ux-flex ux-justify-content-center result-mobile-tabs">
-				<uv-tabs :list="topTabList" :current="selectIndex" lineWidth="60" lineColor="#114598"
+				<uv-tabs :list="displayTabs" :current="selectIndex" lineWidth="60" lineColor="#114598"
 					:activeStyle="{ color: '#303133', fontWeight: 'bold', transform: 'scale(1.05)' }"
 					:inactiveStyle="{ color: '#606266', transform: 'scale(1)' }"
 					itemStyle="height: 34px;padding-left:30px;padding-right:30px;" class="ux-mt-small" @click="tabChange" />
 			</view>
 			<view class="result-crew" v-show="selectIndex==1">
-				<uni-section title="担当" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('train.assignment')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<view class="ux-bg-white ux-border-radius"
 					v-if="(carData.carOwner || '')+(carData.runner || '')+(carData.car || '')!=''">
@@ -77,10 +77,10 @@
 						<view class="ux-flex ux-space-between ux-pt-small ux-pb-small ux-pl ux-pr ux-color-white"
 							:style="'background-color:'+cardColor" style="border-bottom-left-radius: 10rpx; border-bottom-right-radius: 10rpx;">
 							<text class="ux-text-small ux-bold">
-								{{carData.car || ''}}
+								{{ formatTrainModel(carData.car) }}
 							</text>
 							<text class="ux-text-small ux-opacity-8">
-								图源：{{ imageUploaderUsername }}
+								{{ $t('train.photoCredit', { name: imageUploaderUsername || $t(imageCreditFallback) }) }}
 							</text>
 						</view>
 					</view>
@@ -90,7 +90,7 @@
 							<view class="ux-flex ux-align-items-center" v-if="carData.runner">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe7fd;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">值乘单位</text><br>
+									<text class="ux-text-small ux-opacity-5">{{ $t('train.crewUnit') }}</text><br>
 									<text>{{carData.runner || ''}}</text>
 								</view>
 							</view>
@@ -98,7 +98,7 @@
 							<view class="ux-flex ux-align-items-center" v-if="carData.carOwner">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe570;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">车辆归属</text><br>
+									<text class="ux-text-small ux-opacity-5">{{ $t('train.fleetOwner') }}</text><br>
 									<text>{{carData.carOwner || ''}}</text>
 								</view>
 							</view>
@@ -106,8 +106,8 @@
 							<view class="ux-flex ux-align-items-center crew-info-model" v-if="carData.car && !['G','D','C','S','T','K'].includes(carData.numberKind)">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe570;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">车型</text><br>
-									<text>{{carData.car || ''}}</text>
+									<text class="ux-text-small ux-opacity-5">{{ $t('train.model') }}</text><br>
+									<text>{{ formatTrainModel(carData.car) }}</text>
 								</view>
 							</view>
 						</view>
@@ -120,8 +120,8 @@
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe642;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">编组</text><br/>
-										<text>{{carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][0] : '-'}}节</text>&thinsp;
+										<text class="ux-opacity-5">{{ $t('train.formation') }}</text><br/>
+										<text>{{ $t('train.formationCars', { count: carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][0] : '-' }) }}</text>&thinsp;
 										<text>{{carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][1] : '-'}}</text>
 									</view>
 								</view>
@@ -129,7 +129,7 @@
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe569;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">速度</text><br/>
+										<text class="ux-opacity-5">{{ $t('train.speed') }}</text><br/>
 										<text>{{carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][3] : '-'}}km/h</text>
 									</view>
 								</view>
@@ -138,8 +138,8 @@
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe556;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">餐车</text><br/>
-										<text>{{carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][2] : '-'}}</text>
+										<text class="ux-opacity-5">{{ $t('train.diningCar') }}</text><br/>
+										<text>{{ formatDiningCar(carMap[carData.car.replace(" 重联","")] ? carMap[carData.car.replace(" 重联","")][2] : '-') }}</text>
 									</view>
 								</view>
 							</view>
@@ -151,7 +151,7 @@
 							        <navigator :url="'/pages/emu/result?keyword='+encodeURIComponent(train)" style="flex: 1; margin-right: 10rpx;">
 							            <button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
 							                <view class="ux-flex ux-align-items-center ux-justify-content-center">
-							                    <text style="margin-left: 8rpx;">担当</text>
+							                    <text style="margin-left: 8rpx;">{{ $t('train.assignment') }}</text>
 							                </view>
 							            </button>
 							        </navigator>
@@ -159,7 +159,7 @@
 							        <navigator :url="'/pages/train/TrainPics?train='+train" style="flex: 1; margin-left: 10rpx; margin-right: 10rpx;">
 							            <button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
 							                <view class="ux-flex ux-align-items-center ux-justify-content-center">
-							                    <text style="margin-left: 8rpx;">座位图</text>
+							                    <text style="margin-left: 8rpx;">{{ $t('train.seatingPlan') }}</text>
 							                </view>
 							            </button>
 							        </navigator>
@@ -167,7 +167,7 @@
 							            :url="'/pages/train/routeDiagram?train='+train" style="flex: 1; margin-left: 10rpx;">
 							            <button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
 							                <view class="ux-flex ux-align-items-center ux-justify-content-center">
-							                    <text style="margin-left: 8rpx;">交路图</text>
+							                    <text style="margin-left: 8rpx;">{{ $t('train.workingDiagram') }}</text>
 							                </view>
 							            </button>
 							        </navigator>
@@ -179,7 +179,7 @@
 
 				<view v-if="(carData.carOwner || '')+(carData.runner || '')+(carData.car || '')==''"
 					class="ux-padding ux-text-center">
-					暂无担当
+					{{ $t('train.noAssignment') }}
 				</view>
 				
 
@@ -188,12 +188,12 @@
 						<button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
 							<view class="ux-flex ux-align-items-center ux-justify-content-center">
 								<text class="icon" style="font-size: 24rpx;">&#xe570;</text>
-								<text style="margin-left: 8rpx;">交路图</text>
+								<text style="margin-left: 8rpx;">{{ $t('train.workingDiagram') }}</text>
 							</view>
 						</button>
 					</navigator>
 				</view>
-				<uni-section title="交路" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('train.workings')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<navigator v-for="(item,index) in (carData.diagram || [])" :key="index"
 					:url="'/pages/train/trainResult?keyword='+(item.train_num || item.number)+'&date='+date">
@@ -221,18 +221,18 @@
 					</view>
 				</navigator>
 				<view v-if="(carData.diagram || []).length==0" class="ux-padding-large ux-text-center">
-					暂无交路
+					{{ $t('train.noWorkings') }}
 				</view>
-				<uni-section title="开行日" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('train.serviceDays')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<calendar class="ux-bg-white ux-border-radius"
 					:highlighted-dates="(()=>{var l=[]; (carData.rundays || []).forEach((i)=>{l.push({date: i.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'), bgColor: '#114598'});});return l;})()">
 				</calendar>
 				<view class="ux-flex ux-space-between ux-pt-small">
-					<text class="ux-text-small ux-opacity-4">*实际开行请以车站公告为准</text>
+					<text class="ux-text-small ux-opacity-4">{{ $t('train.serviceDaysDisclaimer') }}</text>
 					<view class="ux-flex ux-align-items-center ux-nowrap">
 						<view class="ux-bg-primary ux-padding-small" style="width:0.2vh;height:0.2vh;"></view>
-						<text>&nbsp;当日开行</text>
+						<text>&nbsp;{{ $t('train.operatesOnDate') }}</text>
 					</view>
 				</view>
 
@@ -242,7 +242,7 @@
 			</scroll-view>
 
 			<view class="result-wide-tabs">
-				<uv-tabs :list="[{ name: '时刻' }, { name: '路径' }]" :current="selectIndex === 2 ? 1 : 0"
+				<uv-tabs :list="[displayTabs[0], displayTabs[2]]" :current="selectIndex === 2 ? 1 : 0"
 					lineWidth="60" lineColor="#114598"
 					:activeStyle="{ color: '#303133', fontWeight: 'bold', transform: 'scale(1.05)' }"
 					:inactiveStyle="{ color: '#606266', transform: 'scale(1)' }"
@@ -252,7 +252,7 @@
 
 			<scroll-view :show-scrollbar="false" class="result-schedule" v-show="selectIndex==0 || (isWide && selectIndex===1)" :scroll-y="isWide"
 				:style="isWide ? { height: rightPaneHeight + 'px' } : {}">
-				<uni-section title="时刻表" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('train.timetable')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<uni-table style="border:none">
 					<uni-tr style="border:none">
@@ -260,13 +260,13 @@
 							<image style="width:1px;height:1px;transform:translateY(10px) scale(40);" mode="aspectFit"
 								src="@/static/station-mark-th.png"></image>
 						</uni-th>
-						<uni-th>车站名</uni-th>
-						<uni-th width="70">车次</uni-th>
-						<uni-th width="60">到达</uni-th>
-						<uni-th width="60">出发</uni-th>
-						<uni-th width="80">里程</uni-th>
-						<uni-th width="100">区间均速</uni-th>
-						<uni-th width="60">日期</uni-th>
+						<uni-th>{{ $t('train.stationName') }}</uni-th>
+						<uni-th width="70">{{ $t('train.trainNumber') }}</uni-th>
+						<uni-th width="60">{{ $t('train.arrival') }}</uni-th>
+						<uni-th width="60">{{ $t('train.departure') }}</uni-th>
+						<uni-th width="80">{{ $t('train.distance') }}</uni-th>
+						<uni-th width="100">{{ $t('train.averageSpeed') }}</uni-th>
+						<uni-th width="60">{{ $t('train.date') }}</uni-th>
 						</uni-tr>
 					<uni-tr v-for="(item,index) in (carData.timetable || [])" :key="index" style="border:none"
 						hover-class="ux-bg-grey5">
@@ -285,13 +285,13 @@
 						<uni-td style="border:none">{{item.depart || ''}}</uni-td>
 						<uni-td style="border:none">{{item.distance || '0'}} km</uni-td>
 						<uni-td style="border:none">{{item.speed ? item.speed.toFixed(1) : '-'}} km/h</uni-td>
-						<uni-td style="border:none">{{item.day || '当'}}日</uni-td>
+						<uni-td style="border:none">{{ item.day ? $t('train.timetableDay', { day: item.day }) : $t('train.sameDay') }}</uni-td>
 						</uni-tr>
 				</uni-table>
 
 				<!-- 日期在±3天范围内才显示正晚点和停台信息 -->
 				<view v-if="isWithinDelayDays">
-					<uni-section title="正晚点" type="line" style="background-color: transparent;"
+					<uni-section :title="$t('train.punctuality')" type="line" style="background-color: transparent;"
 						title-font-size="28rpx"></uni-section>
 
 					<!-- 大卡：卡片内直接展开明细，停台信息按站数自动/一键加载 -->
@@ -299,7 +299,7 @@
 						<view v-if="showLoadAllButton" class="ux-pb-small">
 							<button @click="loadAllPlatforms" type="primary" size="mini"
 								style="margin: 0; padding: 0 15px; font-size: 14px; line-height: 30px;">
-								一键全部加载停台信息 (共{{(carData.timetable || []).length}}站)
+								{{ $t('train.loadAllPlatforms', { count: (carData.timetable || []).length }) }}
 							</button>
 						</view>
 
@@ -318,26 +318,26 @@
 							</view>
 							<view class="ux-pl ux-pr ux-pb">
 								<view class="ux-flex ux-space-between ux-mt-small">
-									<text class="ux-text-small ux-opacity-7">预计时间</text>
+									<text class="ux-text-small ux-opacity-7">{{ $t('train.scheduledTime') }}</text>
 									<text class="ux-text-small">{{item.arrivalTime || '-'}}/{{item.departureTime || '-'}}</text>
 								</view>
 								<view class="ux-flex ux-space-between ux-mt">
-									<text class="ux-text-small ux-opacity-7">实际时间</text>
+									<text class="ux-text-small ux-opacity-7">{{ $t('train.actualTime') }}</text>
 									<text class="ux-text-small">{{calculateActualTime(item.arrivalTime, item.delayStatusCode, item.delayTime)}}/{{calculateActualTime(item.departureTime, item.delayStatusCode, item.delayTime)}}</text>
 								</view>
 								<view class="ux-flex ux-space-between ux-mt">
-									<text class="ux-text-small ux-opacity-7">停站时间</text>
+									<text class="ux-text-small ux-opacity-7">{{ $t('train.stopTime') }}</text>
 									<text class="ux-text-small">{{formatStopMinutes(item)}}</text>
 								</view>
 								<view class="ux-flex ux-space-between ux-mt">
-									<text class="ux-text-small ux-opacity-7">停台/检票口</text>
+									<text class="ux-text-small ux-opacity-7">{{ $t('train.platformAndGate') }}</text>
 									<text class="ux-text-small">
 										<text v-if="item.platform">{{formatDelayPlatform(item)}}</text>
 										<button v-else-if="showLoadAllButton"
 											@click="loadPlatformByStationName(item.stationName)"
 											size="mini" type="primary"
 											style="margin: 0; padding: 0 5px; font-size: 10px; line-height: 20px; display: inline;">
-											查询
+											{{ $t('train.search') }}
 										</button>
 										<text v-else>-</text>
 									</text>
@@ -346,8 +346,8 @@
 						</view>
 
 						<view v-if="delay.length === 0" class="ux-bg-white ux-border-radius ux-padding ux-text-center">
-							<text v-if="isOnlyOfflineMode" class="ux-color-gray">仅离线模式下无法使用该功能</text>
-							<text v-else>暂无正晚点信息或加载失败</text>
+							<text v-if="isOnlyOfflineMode" class="ux-color-gray">{{ $t('train.unavailableOffline') }}</text>
+							<text v-else>{{ $t('train.noDelayData') }}</text>
 						</view>
 					</block>
 
@@ -380,7 +380,7 @@
 							<view class="ux-flex ux-space-between ux-padding ux-align-items-center" style="width: 100%;">
 								<text class="ux-bold" style="font-size: 32rpx;">{{item.station || ''}}</text>
 								<text :style="'color: #606266; font-weight: bold;'" class="ux-bold" style="font-size: 28rpx;">
-									未维护
+									{{ $t('train.delayUnavailable') }}
 								</text>
 							</view>
 						</view>
@@ -397,29 +397,29 @@
 						<view class="path-mode-tab" :class="{ 'path-mode-tab--active': pathViewMode === 'map' }"
 							@click="setPathViewMode('map')">
 							<text class="icon path-mode-icon">&#xe642;</text>
-							<text>地图模式</text>
+							<text>{{ $t('train.mapMode') }}</text>
 						</view>
 						<view class="path-mode-tab" :class="{ 'path-mode-tab--active': pathViewMode !== 'map' }"
 							@click="setPathViewMode('schematic')">
 							<text class="icon path-mode-icon">&#xe5c8;</text>
-							<text>简图模式</text>
+							<text>{{ $t('train.schematicMode') }}</text>
 						</view>
 					</view>
 					<view class="path-toolbar-actions">
-						<text v-if="pathLoading" class="path-toolbar-hint">算路中…</text>
+						<text v-if="pathLoading" class="path-toolbar-hint">{{ $t('train.calculatingRoute') }}</text>
 						<view v-else class="path-recalc" hover-class="ux-tap" @click="fetchRoutePlan">
-							<text>重算</text>
+							<text>{{ $t('train.recalculateRoute') }}</text>
 						</view>
 					</view>
 				</view>
 
 				<!-- 失败提示 -->
 				<view v-if="pathError" class="ux-bg-white ux-border-radius path-state path-state--error">
-					<text class="path-state-title">算路失败</text>
+					<text class="path-state-title">{{ $t('train.routeCalculationFailed') }}</text>
 					<text class="path-state-msg">{{pathError}}</text>
-					<text class="path-state-sub">服务地址：{{pathApiBase}}</text>
+					<text class="path-state-sub">{{ $t('train.routeServiceAddress', { address: pathApiBase }) }}</text>
 					<view class="path-state-actions">
-						<button size="mini" class="path-primary-btn" @click="fetchRoutePlan">重试</button>
+						<button size="mini" class="path-primary-btn" @click="fetchRoutePlan">{{ $t('train.retry') }}</button>
 					</view>
 				</view>
 
@@ -438,26 +438,26 @@
 							<view class="path-map-legend">
 								<view class="path-map-legend-item">
 									<view class="path-legend-dot path-legend-dot--stop"></view>
-									<text>停靠站</text>
+									<text>{{ $t('train.stoppingStation') }}</text>
 								</view>
 								<view class="path-map-legend-item">
 									<view class="path-legend-dot path-legend-dot--change"></view>
-									<text>换线站</text>
+									<text>{{ $t('train.lineChangeStation') }}</text>
 								</view>
 								<view class="path-map-legend-item">
 									<view class="path-legend-dot path-legend-dot--office"></view>
-									<text>线路所</text>
+									<text>{{ $t('train.signalBox') }}</text>
 								</view>
 								<view class="path-map-legend-item">
 									<view class="path-legend-dot path-legend-dot--train"></view>
-									<text>列车实时位置</text>
+									<text>{{ $t('train.livePosition') }}</text>
 								</view>
 							</view>
 						</view>
 						<view v-if="pathRouteLegend.length" class="ux-bg-white ux-border-radius path-route-legend">
 							<view v-for="(route, index) in pathRouteLegend" :key="index" class="path-route-legend-row">
 								<view class="path-legend-swatch" :style="{backgroundColor: route.color}"></view>
-								<text class="path-route-legend-name">{{route.routeName}}</text>
+								<text class="path-route-legend-name">{{ formatRouteName(route.routeName) }}</text>
 								<text class="path-route-legend-mileage">{{route.mileage}} km</text>
 							</view>
 						</view>
@@ -466,16 +466,16 @@
 
 					<!-- 简图模式（蛇形线路图，参考 RailLog 经由图） -->
 					<view v-else class="ux-bg-white ux-border-radius path-schematic-card">
-						<uni-section class="path-schematic-section" title="经由简图" type="line"
+						<uni-section class="path-schematic-section" :title="$t('train.routeSchematic')" type="line"
 							title-font-size="28rpx" style="background-color: transparent;">
 							<template v-slot:right>
 								<view class="path-schematic-toggle" hover-class="ux-tap" @click="toggleSchematicExpand">
-									<text>{{schematicExpandIntermediate ? '仅看停靠站' : '展开中间站'}}</text>
+									<text>{{schematicExpandIntermediate ? $t('train.stopsOnly') : $t('train.showIntermediate')}}</text>
 								</view>
 							</template>
 						</uni-section>
 						<view v-if="schematicRows.length === 0" class="path-state">
-							<text class="path-state-sub">暂无简图数据</text>
+							<text class="path-state-sub">{{ $t('train.noSchematic') }}</text>
 						</view>
 						<view v-else class="path-schematic">
 							<view v-for="(row, rowIndex) in schematicRows" :key="rowIndex" class="path-row"
@@ -485,7 +485,7 @@
 									<block v-if="item">
 										<view v-if="item.chip" class="path-route-chip"
 											:style="{ color: item.chip.color, borderColor: item.chip.color, maxWidth: item.chip.maxWidth + '%' }">
-											{{item.chip.routeName}}
+											{{ formatRouteName(item.chip.routeName) }}
 										</view>
 										<view v-if="item.fromEdgeColor" class="path-line path-line--from-edge"
 											:style="{backgroundColor: item.fromEdgeColor}"></view>
@@ -499,7 +499,7 @@
 											<text class="path-station-name" :class="{ 'path-station-name--stop': item.isStop }">{{item.name}}</text>
 											<text class="path-station-mileage">{{formatSchematicMileage(item.mileage)}}</text>
 											<text v-if="item.time" class="path-station-time"
-												:class="{ 'path-station-time--estimated': item.time.estimated }">{{item.time.label}}</text>
+												:class="{ 'path-station-time--estimated': item.time.estimated }">{{ formatStationTimeLabel(item.time, true) }}</text>
 										</view>
 									</block>
 								</view>
@@ -511,7 +511,7 @@
 						<view v-if="pathRouteLegend.length" class="path-schematic-legend">
 							<view v-for="(route, index) in pathRouteLegend" :key="index" class="path-schematic-legend-item">
 								<view class="path-legend-swatch" :style="{backgroundColor: route.color}"></view>
-								<text class="path-schematic-legend-name">{{route.routeName}}</text>
+								<text class="path-schematic-legend-name">{{ formatRouteName(route.routeName) }}</text>
 								<text class="path-schematic-legend-mileage">{{route.mileage}} km</text>
 							</view>
 						</view>
@@ -539,18 +539,18 @@
 			<!-- 三列：到达 / 停留 / 出发 -->
 			<view class="sheet-times">
 				<view class="sheet-time-col" :style="getDelayTintBackground(sheetData.delayStatusCode)">
-					<text class="sheet-time-label">到达</text>
+					<text class="sheet-time-label">{{ $t('train.arrival') }}</text>
 					<text class="sheet-time-main">{{ calculateActualTime(sheetData.arrivalTime, sheetData.delayStatusCode, sheetData.delayTime) }}</text>
 					<text class="sheet-time-sub"
 						:class="{ 'sheet-time-sub--diff': isTimeChanged(sheetData.arrivalTime, sheetData.delayStatusCode, sheetData.delayTime) }">{{ sheetData.arrivalTime || '-' }}</text>
 				</view>
 				<view class="sheet-time-col sheet-time-col--mid">
-					<text class="sheet-time-label">停留</text>
+					<text class="sheet-time-label">{{ $t('train.dwell') }}</text>
 					<text class="sheet-time-main">{{ isFirstOrLastStop(sheetData) ? '-' : getStopMinutesText(sheetData) }}</text>
-					<text class="sheet-time-sub">STAY</text>
+					<text class="sheet-time-sub" aria-hidden="true">&nbsp;</text>
 				</view>
 				<view class="sheet-time-col" :style="getDelayTintBackground(sheetData.delayStatusCode)">
-					<text class="sheet-time-label">出发</text>
+					<text class="sheet-time-label">{{ $t('train.departure') }}</text>
 					<text class="sheet-time-main">{{ calculateActualTime(sheetData.departureTime, sheetData.delayStatusCode, sheetData.delayTime) }}</text>
 					<text class="sheet-time-sub"
 						:class="{ 'sheet-time-sub--diff': isTimeChanged(sheetData.departureTime, sheetData.delayStatusCode, sheetData.delayTime) }">{{ sheetData.departureTime || '-' }}</text>
@@ -565,7 +565,7 @@
 			<!-- 检票口 / 站台 -->
 			<view class="sheet-cards">
 				<view class="sheet-card sheet-card--gate">
-					<text class="sheet-card-label">检票口</text>
+					<text class="sheet-card-label">{{ $t('train.gate') }}</text>
 					<view v-if="sheetStation.entrance && sheetStation.entrance.length > 0">
 						<text v-for="(entrance, idx) in sheetStation.entrance" :key="idx"
 							class="sheet-card-value sheet-card-value--gate">{{ entrance }}</text>
@@ -573,15 +573,15 @@
 					<text v-else class="sheet-card-value sheet-card-value--empty">-</text>
 				</view>
 				<view class="sheet-card sheet-card--platform">
-					<text class="sheet-card-label">站台</text>
-					<text v-if="sheetPlatformLoading" class="sheet-card-value sheet-card-value--empty">获取中…</text>
+					<text class="sheet-card-label">{{ $t('train.platform') }}</text>
+					<text v-if="sheetPlatformLoading" class="sheet-card-value sheet-card-value--empty">{{ $t('train.fetching') }}</text>
 					<text v-else-if="sheetStation.platform && sheetStation.platform !== '查询失败' && sheetStation.platform !== '网络错误'"
-						class="sheet-card-value sheet-card-value--platform">{{ sheetStation.platform }}</text>
+						class="sheet-card-value sheet-card-value--platform">{{ formatPlatformLabel(sheetStation.platform) }}</text>
 					<button v-else
 						@click="maybeFetchSheetPlatform"
 						size="mini" type="primary"
 						style="margin: 0; padding: 0 5px; font-size: 10px; line-height: 20px; display: inline;">
-						查询
+						{{ $t('train.search') }}
 					</button>
 					<text v-else class="sheet-card-value sheet-card-value--empty">-</text>
 				</view>
@@ -647,11 +647,11 @@
 				"keyword": "",
 				"cardColor": "#114598",
 				"topTabList": [{
-					name: '时刻',
+					name: '时刻', labelKey: 'train.timetableTab',
 				}, {
-					name: '运行',
+					name: '运行', labelKey: 'train.operationTab',
 				}, {
-					name: '路径'
+					name: '路径', labelKey: 'train.pathTab'
 				}],
 				"selectIndex": 0,
 				isWide: false,
@@ -660,7 +660,8 @@
 				"isOnlyOfflineMode": false,
 				"carImageUrl": "", 
 				"defaultImageUrl": "",
-				"imageUploaderUsername": "暂缺图片", // NEW: For dynamic image source
+				imageUploaderUsername: '',
+				imageCreditFallback: 'train.noPicture',
 				"isImageLoading": true,
 				// 正晚点详情底部弹层相关状态
 				"sheetRender": false, 
@@ -710,6 +711,9 @@
 			}
 		},
 		computed: {
+			displayTabs() {
+				return this.topTabList.map(tab => ({ ...tab, name: this.$t(tab.labelKey) }));
+			},
 			// 担当卡片内的按钮行是否会渲染，决定交路图入口是否需要独立成行
 			diagramRowInline() {
 				const hasCarInfo = ((this.carData.carOwner || '') + (this.carData.runner || '') + (this.carData.car || '')).length > 0;
@@ -774,16 +778,16 @@
 			 */
 			pathTimeBaseNote() {
 				return this.pathTimesFromDelay
-					? '停靠站时间已按正晚点修正，途经点按区间均速估算'
-					: '停靠站取时刻表时间，途经点按区间均速估算';
+					? this.$t('train.routeTimeAdjusted')
+					: this.$t('train.routeTimeScheduled');
 			},
 			pathTimeNote() {
-				return this.pathTimeBaseNote + (this.schematicExpandIntermediate
-					? '；当前显示全部途经点'
-					: '；展开中间站可查看全部途经点');
+				return this.pathTimeBaseNote + ' ' + (this.schematicExpandIntermediate
+					? this.$t('train.routeAllPointsShown')
+					: this.$t('train.routeExpandForPoints'));
 			},
 			pathMapTimeNote() {
-				return this.pathTimeBaseNote + '；地图仅标注停靠站、换线站和线路所，线路所放大后显示名称和时间';
+				return this.pathTimeBaseNote + ' ' + this.$t('train.routeMapPoints');
 			},
 			/**
 			 * 弹层实时站台/检票口：弹层内单站查询后反映最新时刻表结果
@@ -869,6 +873,38 @@
 			}
 		},
 		methods: {
+			formatTrainType(type) {
+				const keys = {
+					高速: 'train.kindHighSpeed', 动车: 'train.kindEmu', 城际: 'train.kindIntercity',
+					直达: 'train.kindDirect', 特快: 'train.kindExpress', 快速: 'train.kindFast',
+					普客: 'train.kindOrdinary', 市域: 'train.kindRegional', 市郊: 'train.kindSuburban',
+					旅游: 'train.kindTourist', 临客: 'train.kindTemporary', 其他: 'train.kindOther'
+				};
+				return Object.prototype.hasOwnProperty.call(keys, type) ? this.$t(keys[type]) : type || '';
+			},
+			formatWorkingType(type) {
+				const keys = { 固定: 'train.workingTypeFixed', 套跑: 'train.workingTypeShared', 独立: 'train.workingTypeIndependent' };
+				return Object.prototype.hasOwnProperty.call(keys, type) ? this.$t(keys[type]) : type || '';
+			},
+			formatTrainModel(model) {
+				return String(model || '').replace(/重联$/, this.$t('train.coupled'));
+			},
+			formatDiningCar(value) {
+				if (value === '不设餐车') return this.$t('train.diningNoCar');
+				const match = String(value).match(/^([\d/]+)车 (.+)$/);
+				if (!match) return value;
+				const keys = { 有座: 'train.diningWithSeating', 无座: 'train.diningWithoutSeating', '有座(旧)/无座(统)': 'train.diningByVariant' };
+				return Object.prototype.hasOwnProperty.call(keys, match[2]) ? this.$t(keys[match[2]], { cars: match[1] }) : value;
+			},
+			formatPlatformLabel(platform) {
+				if (platform === '查询失败') return this.$t('train.queryFailed');
+				if (platform === '网络错误') return this.$t('train.networkError');
+				if (platform === '未知') return this.$t('train.unknown');
+				return platform;
+			},
+			formatRouteName(name) {
+				return name === '未知线路' ? this.$t('train.unknownLine') : name;
+			},
 			updatePaneLayout() {
 				const info = uni.getSystemInfoSync();
 				this.isWide = info.windowWidth >= 840;
@@ -908,7 +944,7 @@
 				if (!item.stationTelecode || !this.date || !this.train) {
 					if (!silent) {
 						uni.showToast({
-							title: '缺少查询参数',
+							title: this.$t('train.missingQueryParameters'),
 							icon: 'none',
 							position: 'bottom'
 						});
@@ -917,7 +953,7 @@
 				}
 
 				if (!silent) {
-					showLoader('获取停台数据');
+					showLoader(this.$t('train.fetchingPlatform'));
 				}
 
 				// 确定 kind 参数：始发站（第一个站，index=0）使用 'departure'，其余使用 'arrival'
@@ -954,14 +990,14 @@
 						
 						if (!silent) {
 							uni.showToast({
-								title: '获取成功'
+								title: this.$t('train.fetchSucceeded')
 							});
 						}
 					} else {
 						// Failure 
 						if (!silent) {
 							uni.showToast({
-								title: response.data.msg || '查询失败',
+								title: response.data.msg || this.$t('train.queryFailed'),
 								icon: 'none',
 								position: 'bottom'
 							});
@@ -977,7 +1013,7 @@
 					console.error("查询停台数据出错:", error);
 					if (!silent) {
 						uni.showToast({
-							title: '网络请求失败',
+							title: this.$t('train.networkRequestFailed'),
 							icon: 'none',
 							position: 'bottom'
 						});
@@ -1017,7 +1053,7 @@
 			async loadAllPlatforms() {
 				if (this.allPlatformWicketLoaded) return;
 
-				showLoader('一键加载中...');
+				showLoader(this.$t('train.loadingAllPlatforms'));
 
 				let successCount = 0;
 				const totalCount = this.carData.timetable.length;
@@ -1038,13 +1074,13 @@
 					this.showLoadAllButton = false;
 
 					uni.showToast({
-						title: `加载完成！成功${successCount} / ${totalCount}站`,
+						title: this.$t('train.platformLoadComplete', { success: successCount, total: totalCount }),
 						duration: 2000,
 						position: 'bottom',
 					});
 				} catch (e) {
 					uni.showToast({
-						title: '批量加载出错',
+						title: this.$t('train.bulkLoadFailed'),
 						icon: 'none',
 						position: 'bottom'
 					});
@@ -1060,7 +1096,7 @@
 				const targetIndex = (this.carData.timetable || []).findIndex(item => item.station === stationName);
 				if (targetIndex === -1) {
 					uni.showToast({
-						title: '无法匹配车站信息'
+						title: this.$t('train.stationMatchFailed')
 					});
 					return;
 				}
@@ -1071,8 +1107,7 @@
 			 * 大卡的停站时间文本：优先接口返回值，否则由预计到达/出发推算
 			 */
 			formatStopMinutes: function(item) {
-				const text = this.getStopMinutesText(item);
-				return text === '-' ? '-' : text.replace('MIN', '分');
+				return this.getStopMinutesText(item);
 			},
 
 			/**
@@ -1081,7 +1116,8 @@
 			formatDelayPlatform: function(item) {
 				const gates = (item.entrance || []).join('、');
 				if (!item.platform) return gates || '-';
-				return gates ? item.platform + '/' + gates : item.platform;
+				const platform = this.formatPlatformLabel(item.platform);
+				return gates ? platform + '/' + gates : platform;
 			},
 
 			/**
@@ -1234,19 +1270,19 @@
 				// 根据状态码返回对应的文本
 				switch (delayStatus) {
 					case 'ON_TIME':
-						return '正点';
+						return this.$t('train.onTime');
 					case 'ON_TIME_PREDICTION':
-						return '预计正点';
+						return this.$t('train.expectedOnTime');
 					case 'EARLY':
-						return `早点${Math.abs(delayTime)}分`;
+						return this.$t('train.earlyMinutes', { minutes: Math.abs(delayTime) });
 					case 'EARLY_PREDICTION':
-						return `预计早点${Math.abs(delayTime)}分`;
+						return this.$t('train.expectedEarlyMinutes', { minutes: Math.abs(delayTime) });
 					case 'DELAY':
-						return `晚点${delayTime}分`;
+						return this.$t('train.lateMinutes', { minutes: delayTime });
 					case 'DELAY_PREDICTION':
-						return `预计晚点${delayTime}分`;
+						return this.$t('train.expectedLateMinutes', { minutes: delayTime });
 					case 'MAINTAINCE_MISSING':
-						return '未维护';
+						return this.$t('train.delayUnavailable');
 					default:
 						return '-';
 				}
@@ -1322,7 +1358,8 @@
 			
 			        if (resp.data && resp.data.success && resp.data.data && resp.data.data.image_url) {
 			            this.carImageUrl = resp.data.data.image_url;
-			            this.imageUploaderUsername = resp.data.data.uploader_username || '匿名';
+			            this.imageUploaderUsername = resp.data.data.uploader_username || '';
+			            this.imageCreditFallback = 'train.anonymous';
 			        } else {
 			            this.carImageUrl = '';
 			        }
@@ -1335,7 +1372,7 @@
 
 			fillInData: async function(mode) {
 
-				showLoader("加载中"); // [1] 主数据加载开始
+				showLoader(this.$t('train.loading')); // [1] 主数据加载开始
 				let loadSuccess = false; 
 
 				try {
@@ -1354,7 +1391,7 @@
 							this.carData = { /* ... reset data ... */ };
 							this.cardColor = '#114598';
 							uni.showToast({
-								title: '车次不存在或当日不开行',
+								title: this.$t('train.trainMissingOrNotRunning'),
 								icon: 'none',
 								position: "bottom"
 							})
@@ -1550,7 +1587,7 @@
 							this.carData = { /* ... reset data ... */ };
 							this.cardColor = '#114598';
 							uni.showToast({
-								title: '车次不存在',
+								title: this.$t('train.trainNotFound'),
 								icon: 'none',
 								position: 'bottom'
 							})
@@ -1594,12 +1631,16 @@
 					// 日期在±3天范围内才加载正晚点数据
 					let delayLoadSuccess = false;
 					if (loadSuccess && this.carData.timetable.length > 0 && this.isWithinDelayDays) {
-						if (this.train && this.date) {
-							showLoader('加载正晚点数据') // [2] 正晚点加载开始
+						if (this.train) {
+							// 日期为空时按今天取数；有日期则按查询日期取正晚点
+							const delayNow = new Date();
+							const delayDate = String(this.date || '').replace(/-/g, '')
+								|| `${delayNow.getFullYear()}${String(delayNow.getMonth() + 1).padStart(2, '0')}${String(delayNow.getDate()).padStart(2, '0')}`;
+							showLoader(this.$t('train.loadingDelayData')) // [2] 正晚点加载开始
 							try {
 								const delayBase = uni.getStorageSync('service_source_trainDelay') || 'https://rg-api.zenglingkun.cn';
 								const delayResp = await uniGet(
-									delayBase + `/api/v2/getTrainDelayAll?trainNum=${encodeURIComponent(this.train)}`
+									delayBase + `/api/v2/getTrainDelayAll?trainNum=${encodeURIComponent(this.train)}&date=${encodeURIComponent(delayDate)}`
 								);
 								if (delayResp.data && Array.isArray(delayResp.data.data)) {
 									this.delay = delayResp.data.data;
@@ -1801,7 +1842,7 @@
 			 */
 			getStopMinutesText: function(item) {
 				if (typeof item.stopMinutes === 'number' && !isNaN(item.stopMinutes)) {
-					return item.stopMinutes + 'MIN';
+					return this.$t('train.durationMinutes', { minutes: item.stopMinutes });
 				}
 				const a = item.arrivalTime;
 				const d = item.departureTime;
@@ -1810,7 +1851,7 @@
 				const dp = d.split(':');
 				let diff = (parseInt(dp[0]) * 60 + parseInt(dp[1])) - (parseInt(ap[0]) * 60 + parseInt(ap[1]));
 				if (diff < 0) diff += 24 * 60;
-				return diff + 'MIN';
+				return this.$t('train.durationMinutes', { minutes: diff });
 			},
 			/**
 			 * 请求算路服务：按时刻表有效累计里程动态分组
@@ -1821,7 +1862,7 @@
 				if (timetable.length < 2) {
 					this.pathLoading = false;
 					this.pathResult = null;
-					this.pathError = '时刻表站数不足，无法计算路径';
+					this.pathError = this.$t('train.tooFewStops');
 					return;
 				}
 				const token = ++this.pathRequestToken;
@@ -1859,15 +1900,15 @@
 					if (token !== this.pathRequestToken) return;
 					const body = response && response.data ? response.data : {};
 					if (!body.success || !body.data) {
-						throw new Error(body.msg || '算路服务返回失败');
+						throw new Error(body.msg || this.$t('train.routeServiceFailed'));
 					}
 					this.applyPathResult(body.data, timetable);
 				} catch (error) {
 					if (token !== this.pathRequestToken) return;
 					const detail = error && (error.errMsg || error.message)
 						? (error.errMsg || error.message)
-						: '未知错误';
-					this.pathError = '无法完成算路：' + detail;
+						: this.$t('train.unknownError');
+					this.pathError = this.$t('train.routeFailureDetail', { detail });
 					this.pathResult = null;
 					this.mapDataReady = false;
 					this.schematicRows = [];
@@ -2072,19 +2113,15 @@
 				const minutesInDay = rounded % 1440;
 				const timeText = String(Math.floor(minutesInDay / 60)).padStart(2, '0')
 					+ ':' + String(minutesInDay % 60).padStart(2, '0');
-				const dayPrefix = dayOffset > 0
-					? (dayOffset === 1 ? '次日 ' : '+' + dayOffset + ' ')
-					: '';
-				const estimatePrefix = estimated ? '约 ' : '';
-				const suffix = mode === 'depart' ? ' 发' : (mode === 'arrive' ? ' 到' : '');
-				return {
-					minutes: rounded,
-					dayOffset,
-					timeText,
-					estimated,
-					label: dayPrefix + estimatePrefix + timeText + suffix,
-					mapLabel: dayPrefix + estimatePrefix + timeText
-				};
+				return { minutes: rounded, dayOffset, timeText, estimated, mode };
+			},
+			formatStationTimeLabel(time, includeMode = false) {
+				let label = time.estimated ? this.$t('train.estimatedTime', { time: time.timeText }) : time.timeText;
+				if (time.dayOffset === 1) label = this.$t('train.nextDayTime', { time: label });
+				if (time.dayOffset > 1) label = '+' + time.dayOffset + ' ' + label;
+				if (includeMode && time.mode === 'depart') return this.$t('train.routeDepartureTime', { time: label });
+				if (includeMode && time.mode === 'arrive') return this.$t('train.routeArrivalTime', { time: label });
+				return label;
 			},
 			refreshPathTimes() {
 				if (!this.pathResult) return;
@@ -2341,7 +2378,7 @@
 					};
 					if (kind === 'stop') stopNames.push(name);
 					if (kind === 'office') marker.small = true;
-					if (time) marker.time = time.mapLabel;
+					if (time) marker.time = this.formatStationTimeLabel(time);
 					markers.push(marker);
 				};
 				stations.forEach((name, index) => {
@@ -2528,16 +2565,16 @@
 
 				// 构建实时位置圆点
 				let fillColor = '#10b981'; // 运行中绿色
-				let label = '运行中';
+				let label = this.$t('train.running');
 				if (pos.status === 'stopped') {
 					fillColor = '#f59e0b'; // 停站橙色
-					label = '停站·' + (pos.currentStation || '');
+					label = this.$t('train.stoppedAt', { station: pos.currentStation || '' });
 				} else if (pos.status === 'not_departed') {
 					fillColor = '#94a3b8'; // 未出发灰色
-					label = '未出发';
+					label = this.$t('train.notDeparted');
 				} else if (pos.status === 'arrived') {
 					fillColor = '#64748b'; // 已到达灰色
-					label = '已到达';
+					label = this.$t('train.arrived');
 				}
 
 				const trainPoint = {

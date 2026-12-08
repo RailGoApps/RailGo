@@ -3,7 +3,7 @@
   <view class="train-keyboard">
     
     <view class="confirm-area">
-        <text class="confirm-btn" @click="$emit('confirm')">确认</text>
+        <text class="confirm-btn" @click="$emit('confirm')">{{ $t('train.confirm') }}</text>
     </view>
 
     <view class="keyboard-body">

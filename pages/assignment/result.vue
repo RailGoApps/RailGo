@@ -6,7 +6,7 @@
 		</view>
 		<view class="ux-pl ux-pr ux-pb">
 			<view v-if="!isValidKeyword" class="ux-text-center ux-padding-small ux-mb ux-h6 ux-text-center ux-text-red">
-				<text class="ux-bold">输入值有误</text>
+				<text class="ux-bold">{{ $t('assignment.invalidKeyword') }}</text>
 			</view>
 
 			<!-- 骨架屏：查询期间占位 -->
@@ -21,14 +21,14 @@
 				</view>
 			</view>
 
-			<uni-table border stripe :loading="loading" v-if="isValidKeyword && !skeleton">
+			<uni-table border stripe :loading="loading" :empty-text="$t('assignment.tableEmpty')" v-if="isValidKeyword && !skeleton">
 				<uni-tr>
-						<uni-th align="center" width="100px">车型</uni-th>
-						<uni-th align="center" width="80px">车号</uni-th>
-						<uni-th align="center">配属路局</uni-th>
-						<uni-th align="center">配属动车所</uni-th>
-						<uni-th align="center">生产厂家</uni-th>
-						<uni-th align="left">备注</uni-th>
+						<uni-th align="center" width="100px">{{ $t('assignment.model') }}</uni-th>
+						<uni-th align="center" width="80px">{{ $t('assignment.serialNumber') }}</uni-th>
+						<uni-th align="center">{{ $t('assignment.bureau') }}</uni-th>
+						<uni-th align="center">{{ $t('assignment.depot') }}</uni-th>
+						<uni-th align="center">{{ $t('assignment.manufacturer') }}</uni-th>
+						<uni-th align="left">{{ $t('assignment.notes') }}</uni-th>
 				</uni-tr>
 					<uni-tr v-for="(item,index) in data" :key="index">
 						<uni-td>{{item.trainModel}}</uni-td>
@@ -41,22 +41,22 @@
 			</uni-table>
 			
 			<view v-if="data.length === 0 && !loading && !skeleton && isValidKeyword" class="ux-text-center ux-padding">
-				<text class="ux-opacity-6">—— 暂无数据 ——</text>
+				<text class="ux-opacity-6">{{ $t('assignment.noResults') }}</text>
 			</view>
 
 			<view v-if="data.length > 0" class="ux-flex ux-row ux-justify-content-center ux-mt">
 				<button :disabled="cursor === 0" @click="prevPage" 
-					class="ux-button ux-button-small ux-mr">上一页</button>
+					class="ux-button ux-button-small ux-mr">{{ $t('assignment.previousPage') }}</button>
 				<button :disabled="!hasMore" @click="nextPage" 
-					class="ux-button ux-button-small ux-ml">下一页</button>
+					class="ux-button ux-button-small ux-ml">{{ $t('assignment.nextPage') }}</button>
 			</view>
 			<view v-if="data.length > 0" class="ux-text-center ux-text-small ux-opacity-6 ux-mt-small">
-				当前页 {{ currentPage }} / 总页数 {{ totalPages }} (总记录数 {{ totalCount }})
+				{{ $t('assignment.pagination', { page: currentPage, pages: totalPages, total: totalCount }) }}
 			</view>
 
 			<br>
 			<view class="ux-flex ux-row ux-justify-content-center">
-				<text class="ux-text-small ux-opacity-4">—— 数据来源: Moefactory ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('assignment.source') }}</text>
 			</view>
 		</view>
 		<railgo-loader></railgo-loader>
@@ -154,7 +154,7 @@ import {uniPost} from "@/scripts/req.js";
 				if (!this.isValidKeyword) return; 
 
 				if (isPaging) {
-					showLoader("加载中"); // 首屏由骨架屏提示，翻页沿用加载动画
+					showLoader(this.$t('assignment.loading')); // 首屏由骨架屏提示，翻页沿用加载动画
 				}
 				this.loading = true;
 				if (!isPaging) {
@@ -174,6 +174,7 @@ import {uniPost} from "@/scripts/req.js";
 					return;
 				}
 				
+			    let failureCode;
 			    try {
 			        const apiUrl = 'https://delay.data.railgo.zenglingkun.cn/api/trainAssignment/queryEmu';
 			        
@@ -201,13 +202,16 @@ import {uniPost} from "@/scripts/req.js";
 						}
 
 			        } else {
-			            throw new Error(response.data.message || `查询失败，状态码: ${response.data.code}`);
+			            failureCode = response.data.code;
+			            throw new Error(response.data.message || `查询失败，状态码: ${failureCode}`);
 			        }
 			        
 			    } catch (error) {
 			        console.error("数据加载失败", error);
 			        uni.showToast({
-			            title: error.message || "数据加载失败，请检查网络",
+			            title: failureCode == null
+			                ? this.$t('assignment.loadFailed')
+			                : this.$t('assignment.requestFailed', { code: failureCode }),
 			            icon: "none",
 			            duration: 2000
 			        });

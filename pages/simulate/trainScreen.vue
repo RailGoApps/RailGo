@@ -5,7 +5,7 @@
 
 		<!-- 头部 -->
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">列车信息屏</text>
+			<text class="ux-h2">{{ $t('screen.title') }}</text>
 		</view>
 
 		<!-- 主内容区域 -->
@@ -44,18 +44,18 @@
 			<view class="ux-bg-white ux-border-radius-large ux-padding ux-mb-small">
 				<view class="ux-flex ux-align-items-center ux-mb-small">
 					<text class="icon ux-color-primary" style="font-size: 40rpx;">&#xe8b6;</text>
-					<text class="ux-h4 ux-bold ux-ml-small">基础信息</text>
+					<text class="ux-h4 ux-bold ux-ml-small">{{ $t('screen.general') }}</text>
 				</view>
 				
 				<!-- 车厢号 -->
 				<view class="setting-item">
-					<text class="setting-label">车厢号</text>
+					<text class="setting-label">{{ $t('screen.carriage') }}</text>
 					<view class="setting-value">
 						<input 
 							type="number" 
 							:value="settings.carNumber" 
 							@input="e => updateSetting('carNumber', e.detail.value)"
-							placeholder="例: 5"
+							:placeholder="$t('screen.carriageExample')"
 							confirm-type="done"
 						/>
 					</view>
@@ -63,7 +63,7 @@
 				
 				<!-- 中文顶部文字 -->
 				<view class="setting-item">
-					<text class="setting-label">中文顶部文字</text>
+					<text class="setting-label">{{ $t('screen.chineseText') }}</text>
 					<view class="setting-value">
 						<input 
 							type="text" 
@@ -77,7 +77,7 @@
 				
 				<!-- 英文顶部文字 -->
 				<view class="setting-item">
-					<text class="setting-label">英文顶部文字</text>
+					<text class="setting-label">{{ $t('screen.englishText') }}</text>
 					<view class="setting-value">
 						<input 
 							type="text" 
@@ -94,12 +94,12 @@
 			<view class="ux-bg-white ux-border-radius-large ux-padding ux-mb-small">
 				<view class="ux-flex ux-align-items-center ux-mb-small">
 					<text class="icon ux-color-primary" style="font-size: 40rpx;">&#xe55e;</text>
-					<text class="ux-h4 ux-bold ux-ml-small">温度信息</text>
+					<text class="ux-h4 ux-bold ux-ml-small">{{ $t('screen.temperature') }}</text>
 				</view>
 				
 				<!-- 内温 -->
 				<view class="setting-item">
-					<text class="setting-label">内温 (°C)</text>
+					<text class="setting-label">{{ $t('screen.interior') }}</text>
 					<view class="setting-value">
 						<input 
 							type="number" 
@@ -113,7 +113,7 @@
 				
 				<!-- 外温 -->
 				<view class="setting-item">
-					<text class="setting-label">外温 (°C)</text>
+					<text class="setting-label">{{ $t('screen.exterior') }}</text>
 					<view class="setting-value">
 						<input 
 							type="number" 
@@ -131,7 +131,7 @@
 				<view class="nav-item" @click="switchToCN">
 					<view class="nav-left">
 						<text style="margin-right: 20rpx;">🇨🇳</text>
-						<text class="ux-text-small">中文显示</text>
+						<text class="ux-text-small">{{ $t('screen.chinese') }}</text>
 					</view>
 					<view class="nav-right">
 						<view class="radio-dot" :class="{ active: isChinese }"></view>
@@ -141,7 +141,7 @@
 				<view class="nav-item" @click="switchToEN" style="border-top: 2rpx solid #f0f0f0;">
 					<view class="nav-left">
 						<text style="margin-right: 20rpx;">🇬🇧</text>
-						<text class="ux-text-small">English</text>
+						<text class="ux-text-small">{{ $t('screen.english') }}</text>
 					</view>
 					<view class="nav-right">
 						<view class="radio-dot" :class="{ active: !isChinese }"></view>
@@ -150,11 +150,11 @@
 			</view>
 			
 			<!-- 普通按钮 -->
-			<button @click="updateScreen">应用设置</button>
+			<button @click="updateScreen">{{ $t('screen.apply') }}</button>
 			
 			<!-- 底部提示 -->
 			<view style="margin-top: 40rpx; text-align: center;">
-				<text class="ux-color-grey2" style="font-size: 22rpx;">点击屏幕可全屏旋转显示</text>
+				<text class="ux-color-grey2" style="font-size: 22rpx;">{{ $t('screen.fullscreen') }}</text>
 			</view>
 		</view>
 		
@@ -290,7 +290,7 @@ export default {
 			}
 			
 			uni.showToast({
-				title: '屏幕已更新',
+				title: this.$t('screen.updated'),
 				icon: 'none',
 				duration: 1000
 			});

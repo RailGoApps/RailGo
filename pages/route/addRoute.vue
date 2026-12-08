@@ -3,7 +3,7 @@
 		<back-header></back-header>
 
 		<view class="ux-pl ux-pr ux-pt" style="padding-top: 0px;">
-			<text class="ux-h2">添加行程</text>
+			<text class="ux-h2">{{ $t('route.addTitle') }}</text>
 		</view>
 		<br>
 		<view class="ux-pl ux-pr ux-pb">
@@ -24,39 +24,39 @@
 			</view>
 			
 			<view v-if="!loading" class="ux-bg-white ux-mt ux-border-radius">
-				<uni-section title="行程信息" type="line" style="background-color: transparent;" title-font-size="28rpx"></uni-section>
+				<uni-section :title="$t('route.tripInfo')" type="line" style="background-color: transparent;" title-font-size="28rpx"></uni-section>
 				
 				<view class="ux-padding">
 					<view class="ux-mb">
-						<text class="ux-text-small ux-mb-small ux-opacity-7">选择日期</text>
-						<uni-datetime-picker :value="selectedDate" @change="dateChange" type="date" :border="false" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx;" />
+						<text class="ux-text-small ux-mb-small ux-opacity-7">{{ $t('route.selectDate') }}</text>
+						<uni-datetime-picker :value="selectedDate" @change="dateChange" type="date" :placeholder="$t('route.selectDate')" :border="false" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx;" />
 					</view>
 					
 					<view class="ux-mb">
-						<text class="ux-text-small ux-mb-small ux-opacity-7">车厢座位 (可选)</text>
-						<input type="text" class="ux-input" v-model="seat" placeholder="如: 03车15A" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx; font-size: 28rpx;" />
+						<text class="ux-text-small ux-mb-small ux-opacity-7">{{ $t('route.optionalSeat') }}</text>
+						<input type="text" class="ux-input" v-model="seat" :placeholder="$t('route.seatExample')" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx; font-size: 28rpx;" />
 					</view>
 					
 					<view>
-						<text class="ux-text-small ux-mb-small ux-opacity-7">选择区间</text>
+						<text class="ux-text-small ux-mb-small ux-opacity-7">{{ $t('route.selectSegment') }}</text>
 						<view class="ux-flex ux-space-between ux-mb-small">
 							<view class="ux-flex-1 ux-mr-small">
 								<picker @change="fromStationChange" :range="stationList" range-key="stationName">
 									<view class="ux-input" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx; display: flex; justify-content: space-between; align-items: center; font-size: 28rpx;">
 										<text v-if="selectedFromStation" :class="selectedFromStation.length > 6 ? 'ux-text-small' : ''">{{ selectedFromStation }}</text>
-										<text v-else class="ux-color-grey2">选择始发站</text>
+										<text v-else class="ux-color-grey2">{{ $t('route.selectFrom') }}</text>
 										<text class="icon">&#xe5c8;</text>
 									</view>
 								</picker>
 							</view>
 							<view style="display: flex; align-items: center; justify-content: center; width: 60rpx;">
-								<text class="ux-text-small ux-opacity-7">至</text>
+								<text class="ux-text-small ux-opacity-7">{{ $t('route.to') }}</text>
 							</view>
 							<view class="ux-flex-1 ux-ml-small">
 								<picker @change="toStationChange" :range="toStationList" range-key="stationName">
 									<view class="ux-input" style="background-color: #f5f5f5; padding: 20rpx; border-radius: 10rpx; display: flex; justify-content: space-between; align-items: center; font-size: 28rpx;">
 										<text v-if="selectedToStation" :class="selectedToStation.length > 6 ? 'ux-text-small' : ''">{{ selectedToStation }}</text>
-										<text v-else class="ux-color-grey2">选择终点站</text>
+										<text v-else class="ux-color-grey2">{{ $t('route.selectTo') }}</text>
 										<text class="icon">&#xe5c8;</text>
 									</view>
 								</picker>
@@ -70,7 +70,7 @@
 				@click="addRoute" 
 				:disabled="!isValidRoute || loading"
 				hover-class="ux-tap">
-				确认添加
+				{{ $t('route.addConfirm') }}
 			</button>
 		</view>
 		<railgo-loader></railgo-loader>
@@ -113,7 +113,8 @@ export default {
 	},
 	computed: {
 		trainTypeDesc() {
-			return getTrainTypeDescription(this.trainNum);
+			const type = getTrainTypeDescription(this.trainNum);
+			return type ? this.$t(`route.trainType.${type}`) : '';
 		},
 		toStationList() {
 			if (!this.selectedFromStation) return this.stationList;
@@ -143,7 +144,7 @@ export default {
 	watch: {
 		loading(val) {
 			if (val) {
-				showLoader('正在加载车次信息...');
+				showLoader(this.$t('route.loadingTrain'));
 			} else {
 				hideLoader();
 			}
@@ -242,7 +243,7 @@ export default {
 						this.cardColor = getTrainTypeColor(this.trainNum);
 					} catch (v2Err) {
 						console.error("V2 接口获取失败", v2Err);
-						uni.showToast({ title: '车次不存在', icon: 'error' });
+						uni.showToast({ title: this.$t('route.trainNotFound'), icon: 'error' });
 						return;
 					}
 				} else {
@@ -292,7 +293,7 @@ export default {
 						this.cardColor = getTrainTypeColor(this.trainNum);
 					} else {
 						uni.showToast({
-							title: '车次不存在',
+							title: this.$t('route.trainNotFound'),
 							icon: 'error'
 						});
 						return;
@@ -317,7 +318,7 @@ export default {
 			} catch (error) {
 				console.error("加载车次信息失败", error);
 				uni.showToast({
-					title: '加载车次信息失败',
+					title: this.$t('route.trainLoadFailed'),
 					icon: 'error'
 				});
 			} finally {
@@ -363,7 +364,7 @@ export default {
 			
 			if (!this.selectedFromStation || !this.selectedToStation || fromIndex >= toIndex) {
 				uni.showToast({
-					title: '请选择正确的区间（始发站必须在终点站之前）',
+					title: this.$t('route.invalidSegment'),
 					icon: 'none'
 				});
 				return;
@@ -416,7 +417,7 @@ export default {
 			// #endif
 			
 			uni.showToast({
-				title: '行程已添加',
+				title: this.$t('route.added'),
 				icon: 'success'
 			});
 			

@@ -2,28 +2,28 @@
 	<view class="result-page ux-bg-grey5" style="min-height:100vh;">
 	<back-header></back-header>
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">车次查询</text>
+			<text class="ux-h2">{{ $t('train.queryTitle') }}</text>
 			<br><br>
-			<text class="ux-text-small ux-opacity-5">共查询到 {{this.showData.length}} 个车次</text>
+			<text class="ux-text-small ux-opacity-5">{{ $t('train.trainCount', { count: showData.length }) }}</text>
 			<view v-if="isVague" class="ux-text-small ux-opacity-5 ux-color-primary ux-mt-small">
-				<text class="icon">&#xe88e;</text>&nbsp;当前查询结果包含同城所有车站间的列车
+				<text class="icon">&#xe88e;</text>&nbsp;{{ $t('train.sameCityResults') }}
 			</view>
 		</view>
 		<view class="ux-pl ux-pr ux-pb">
 			<view class="ux-padding-small ux-h6 ux-text-center"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
-				<text class="ux-bold">信息仅供参考 请以铁路运营企业实际运用为准</text>
+				<text class="ux-bold">{{ $t('train.operatorDisclaimer') }}</text>
 			</view>
 			<br>
 			<view class="ux-flex">
 				<button class="ux-flex1 ux-mr-small ux-bg-primary ux-color-white" size="mini" @click="openSortMenu()">
 					<view class="ux-flex ux-align-items-center ux-justify-content-center">
-						<text class="icon">&#xe164;</text>&nbsp;排序
+						<text class="icon">&#xe164;</text>&nbsp;{{ $t('train.sort') }}
 					</view>
 				</button>
 				<button class="ux-flex1 ux-ml-small ux-bg-primary ux-color-white" size="mini" @click="openFilterMenu()">
 					<view class="ux-flex ux-align-items-center ux-justify-content-center">
-						<text class="icon">&#xe06d;</text>&nbsp;筛选
+						<text class="icon">&#xe06d;</text>&nbsp;{{ $t('train.filter') }}
 					</view>
 				</button>
 			</view>
@@ -55,17 +55,17 @@
 								<view v-if="getFuxingColor(item.car)" 
 									:style="{backgroundColor: getFuxingColor(item.car)}"
 									style="width: 32rpx; height: 32rpx; line-height: 32rpx; border-radius: 4rpx; margin-left: 8rpx; display: flex; align-items: center; justify-content: center;">
-									<text style="color: white; font-size: 20rpx; font-weight: bold;">复</text>
+									<text style="color: white; font-size: 20rpx; font-weight: bold;">{{ $t('train.fuxingBadge') }}</text>
 								</view>
 								<view v-if="isSmartTrain(item.car)" 
 									style="background-color: #FFD700; width: 32rpx; height: 32rpx; line-height: 32rpx; border-radius: 4rpx; margin-left: 4rpx; display: flex; align-items: center; justify-content: center;">
-									<text style="color: #432c00; font-size: 20rpx; font-weight: bold;">智</text>
+									<text style="color: #432c00; font-size: 20rpx; font-weight: bold;">{{ $t('train.smartBadge') }}</text>
 								</view>
 							</view>
 							<view style="border-top: 0.1rpx solid #757575;width:clamp(80px, 24vw, 180px);margin: 5rpx 0;"></view>
 							
 							<view class="ux-flex ux-justify-content-center ux-align-items-center ux-opacity-5">
-								<text class="ux-text-small">{{item.passTime}}</text>
+								<text class="ux-text-small">{{ formatPassTime(item.passTime) }}</text>
 								<text v-if="item.car" class="consolas ux-ml-small ux-opacity-9" style="font-size: 24rpx;">{{item.car}}</text>
 							</view>
 						</view>
@@ -89,37 +89,37 @@
 			</view>
 			<br>
 			<view class="ux-flex ux-row ux-justify-content-center">
-				<text class="ux-text-small ux-opacity-4">—— 数据来源: RailGo.Parser ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('train.dataSource') }}</text>
 			</view>
 		</view>
 		<railgo-loader></railgo-loader>
 	</view>
 	<uni-popup ref="error_noky" border-radius="10rpx 10rpx 0 0">
-		<uni-popup-dialog title="未查询到符合条件的车次" content="发站或到站中有车站不办理客运业务或无列车停靠。" @close="back"
+		<uni-popup-dialog :cancelText="$t('common.cancel')" :confirmText="$t('common.confirm')" :title="$t('train.noMatchingTrains')" :content="$t('train.noPassengerStops')" @close="back"
 			@confirm="back"></uni-popup-dialog>
 	</uni-popup>
 	<uni-popup ref="error_nosuch" border-radius="10rpx 10rpx 0 0">
-		<uni-popup-dialog title="未查询到符合条件的车次" content="两站间在选定日期不存在直达列车。" @close="back"
+		<uni-popup-dialog :cancelText="$t('common.cancel')" :confirmText="$t('common.confirm')" :title="$t('train.noMatchingTrains')" :content="$t('train.noDirectTrains')" @close="back"
 			@confirm="back"></uni-popup-dialog>
 	</uni-popup>
 	<uni-popup ref="menu_sort" border-radius="10rpx 10rpx 0 0">
 		<view class="popup-content">
 			<view class="ux-bg-white ux-padding ux-border-radius" style="width:70vw;">
-				<text class="ux-h4">车次排序</text>
+				<text class="ux-h4">{{ $t('train.trainSort') }}</text>
 				<br>
 				<radio-group class="ux-mt-small" @change="radioSortChange">
 					<radio color="#114598" value="departure" class="ux-mr ux-mt-small"
 						:checked="this.sortState=='departure'">
-						<text class="ux-text-small">按发车时间</text>
+						<text class="ux-text-small">{{ $t('train.sortDeparture') }}</text>
 					</radio>
 					<br>
 					<radio color="#114598" value="arrival" class="ux-mr ux-mt-small"
 						:checked="this.sortState=='arrival'">
-						<text class="ux-text-small">按到达时间</text>
+						<text class="ux-text-small">{{ $t('train.sortArrival') }}</text>
 					</radio>
 					<br>
 					<radio color="#114598" value="speed" class="ux-mr ux-mt-small" :checked="this.sortState=='speed'">
-						<text class="ux-text-small">按速度</text>
+						<text class="ux-text-small">{{ $t('train.sortSpeed') }}</text>
 					</radio>
 				</radio-group>
 			</view>
@@ -128,49 +128,49 @@
 	<uni-popup ref="menu_filter" border-radius="10rpx 10rpx 0 0">
 		<view class="popup-content">
 			<view class="ux-bg-white ux-padding ux-border-radius" style="width:70vw;">
-				<text class="ux-h4">车次筛选</text>
+				<text class="ux-h4">{{ $t('train.trainFilter') }}</text>
 				<br>
 				<checkbox-group class="ux-mt-small" @change="radioFilterChange">
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="G" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('G')">
-							<text class="ux-text-small">高速</text>
+							<text class="ux-text-small">{{ $t('train.kindHighSpeed') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="D" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('D')">
-							<text class="ux-text-small">动车</text>
+							<text class="ux-text-small">{{ $t('train.kindEmu') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="C" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('C')">
-							<text class="ux-text-small">城际</text>
+							<text class="ux-text-small">{{ $t('train.kindIntercity') }}</text>
 						</checkbox>
 					</view>
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="Z" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('Z')">
-							<text class="ux-text-small">直达</text>
+							<text class="ux-text-small">{{ $t('train.kindDirect') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="T" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('T')">
-							<text class="ux-text-small">特快</text>
+							<text class="ux-text-small">{{ $t('train.kindExpress') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="K" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('K')">
-							<text class="ux-text-small">快速</text>
+							<text class="ux-text-small">{{ $t('train.kindFast') }}</text>
 						</checkbox>
 					</view>
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="12345678" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('1')">
-							<text class="ux-text-small">普客</text>
+							<text class="ux-text-small">{{ $t('train.kindOrdinary') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="S" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('S')">
-							<text class="ux-text-small">市域</text>
+							<text class="ux-text-small">{{ $t('train.kindRegional') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="LY" class="ux-mr ux-mt-small"
 							:checked="this.filterTypeState.includes('L')">
-							<text class="ux-text-small">其他</text>
+							<text class="ux-text-small">{{ $t('train.kindOther') }}</text>
 						</checkbox>
 					</view>
 				</checkbox-group>
@@ -221,6 +221,17 @@
 			// #endif
 		},
 		methods: {
+			formatPassTime(value) {
+				const match = String(value || '').match(/^(d+)(?:h|时)(?:(d+)(?:m|分))?$/i);
+				if (match) {
+					const [, hours, minutes] = match;
+					return minutes === undefined
+						? this.$t('train.durationHours', { hours })
+						: this.$t('train.durationHoursMinutes', { hours, minutes });
+				}
+				const short = String(value || '').match(/^(d+)(?:m|分)$/i);
+				return short ? this.$t('train.durationMinutes', { minutes: short[1] }) : value;
+			},
 			back: function() { uni.navigateBack() },
 			getFuxingColor: function(car) {
 				if (!car) return null;
@@ -244,7 +255,7 @@
 				const mode = uni.getStorageSync("mode");
 				if (mode == "network") {
 					try {
-						showLoader("加载中");
+						showLoader(this.$t('train.loading'));
 						const trainBase = uni.getStorageSync('service_source_train') || 'https://data.railgo.zenglingkun.cn';
 						let apiUrl = trainBase + `/api/train/sts_query?from=${this.from}&to=${this.to}&date=${this.date}`;
 						if (this.isVague) apiUrl += "&city=true";
@@ -261,7 +272,7 @@
 					} catch (e) { hideLoader(); }
 				} else {
 					try {
-						showLoader("加载中");
+						showLoader(this.$t('train.loading'));
 						let fromStn = toRaw(await doQuery("SELECT trainList FROM stations WHERE telecode='" + this.from + "'", ["trainList"]))[0];
 						let toStn = toRaw(await doQuery("SELECT trainList FROM stations WHERE telecode='" + this.to + "'", ["trainList"]))[0];
 						if (!fromStn || !toStn) { hideLoader(); this.$refs.error_noky.open(); return; }

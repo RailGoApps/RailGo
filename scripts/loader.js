@@ -4,7 +4,7 @@
 // 跨模块共享 reactive 对象不会触发组件重新渲染。
 const state = {
 	depth: 0,
-	title: '加载中'
+	title: ''
 };
 
 function broadcast() {
@@ -14,7 +14,7 @@ function broadcast() {
 	});
 }
 
-export function showLoader(title = '加载中') {
+export function showLoader(title = '') {
 	state.depth++;
 	state.title = title;
 	broadcast();

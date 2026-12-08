@@ -29,16 +29,16 @@
 			<br>
 			<view class="ux-padding-small ux-h6 ux-text-center"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
-				<text class="ux-bold">信息仅代表保存行程日数据 无时效性</text>
+				<text class="ux-bold">{{ $t('route.snapshotNotice') }}</text>
 			</view>
 			<view>
 				<view class="ux-padding-small ux-h6 ux-text-center ux-mt-small"
 					style="background-color:#f8eceb;border:1px solid #c0392b;border-radius:10rpx;color:#c0392b;">
-					<text class="ux-bold">时刻表为乘车区间时刻表 并非车次完整时刻表</text>
+					<text class="ux-bold">{{ $t('route.segmentNotice') }}</text>
 				</view>
 			</view>
 			<view class="route-crew" v-show="selectIndex==1">
-				<uni-section title="担当" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('route.trainAssignment')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<view class="ux-bg-white ux-border-radius"
 					v-if="(routeData.car || routeData.runner || routeData.carOwner)">
@@ -54,7 +54,7 @@
 								{{routeData.car || ''}}
 							</text>
 							<text class="ux-text-small ux-opacity-8">
-								图源：{{ imageUploaderUsername }}
+								{{ $t('route.imageCredit', { name: imageUploaderUsername || $t('route.anonymous') }) }}
 							</text>
 						</view>
 					</view>
@@ -64,7 +64,7 @@
 							<view class="ux-flex ux-align-items-center" v-if="routeData.runner">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe7fd;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">值乘单位</text><br>
+									<text class="ux-text-small ux-opacity-5">{{ $t('route.crewOperator') }}</text><br>
 									<text>{{routeData.runner || ''}}</text>
 								</view>
 							</view>
@@ -72,7 +72,7 @@
 							<view class="ux-flex ux-align-items-center" v-if="routeData.carOwner">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe570;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">车辆归属</text><br>
+									<text class="ux-text-small ux-opacity-5">{{ $t('route.stockOwner') }}</text><br>
 									<text>{{routeData.carOwner || ''}}</text>
 								</view>
 							</view>
@@ -83,7 +83,7 @@
 							<view class="ux-flex ux-align-items-center">
 								<text class="ux-color-primary icon" style="font-size:60rpx;">&#xe570;</text>
 								<view class="ux-pl-small">
-									<text class="ux-text-small ux-opacity-5">车型</text><br>
+									<text class="ux-text-small ux-opacity-5">{{ $t('route.trainModel') }}</text><br>
 									<text>{{routeData.car || ''}}</text>
 								</view>
 							</view>
@@ -97,17 +97,17 @@
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe642;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">编组</text><br/>
-										<text>{{carMap[routeData.car.replace(" 重联","")] ? carMap[routeData.car.replace(" 重联","")][0] : '-'}}节</text>&thinsp;
-										<text>{{carMap[routeData.car.replace(" 重联","")] ? carMap[routeData.car.replace(" 重联","")][1] : '-'}}</text>
+										<text class="ux-opacity-5">{{ $t('route.formation') }}</text><br/>
+										<text>{{ carPerformance ? $t('route.formationCars', { count: Number(carPerformance[0]) }, Number(carPerformance[0])) : '-' }}</text>&thinsp;
+										<text>{{ carPerformance ? carPerformance[1] : '-' }}</text>
 									</view>
 								</view>
 								
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe569;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">速度</text><br/>
-										<text>{{carMap[routeData.car.replace(" 重联","")] ? carMap[routeData.car.replace(" 重联","")][3] : '-'}}km/h</text>
+										<text class="ux-opacity-5">{{ $t('route.speed') }}</text><br/>
+										<text>{{ carPerformance ? carPerformance[3] : '-' }} km/h</text>
 									</view>
 								</view>
 
@@ -115,8 +115,8 @@
 								<view class="ux-flex ux-align-items-center ux-mb-small" style="width: 48%;">
 									<text class="ux-color-primary icon" style="font-size:50rpx;">&#xe556;</text>
 									<view class="ux-pl-small ux-text-small">
-										<text class="ux-opacity-5">餐车</text><br/>
-										<text>{{carMap[routeData.car.replace(" 重联","")] ? carMap[routeData.car.replace(" 重联","")][2] : '-'}}</text>
+										<text class="ux-opacity-5">{{ $t('route.diningCar') }}</text><br/>
+										<text>{{ diningCarText }}</text>
 									</view>
 								</view>
 							</view>
@@ -126,12 +126,12 @@
 				</view>
 				<view v-if="!(routeData.car || routeData.runner || routeData.carOwner)"
 					class="ux-padding ux-text-center">
-					暂无担当信息
+					{{ $t('route.noAssignment') }}
 				</view>
 
 				<!-- 交路数据 -->
 				<view v-if="routeData.diagram && routeData.diagram.length > 0">
-					<uni-section :title="'交路' " type="line" style="background-color: transparent;"
+					<uni-section :title="$t('route.trainWorkings')" type="line" style="background-color: transparent;"
 						title-font-size="28rpx"></uni-section>
 					<navigator v-for="(item,index) in (routeData.diagram || [])" :key="index"
 						:url="'/pages/train/trainResult?keyword='+(item.train_num || item.number)+'&date='+date">
@@ -175,7 +175,7 @@
 			</view>
 
 			<view class="route-schedule" v-show="selectIndex==0">
-				<uni-section title="时刻表" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('route.timetable')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<uni-table style="border:none">
 					<uni-tr style="border:none">
@@ -183,13 +183,13 @@
 							<image style="width:1px;height:1px;transform:translateY(10px) scale(40);" mode="aspectFit"
 								src="@/static/station-mark-th.png"></image>
 						</uni-th>
-						<uni-th>车站名</uni-th>
-						<uni-th width="70">车次</uni-th>
-						<uni-th width="60">到达</uni-th>
-						<uni-th width="60">出发</uni-th>
-						<uni-th width="80">里程</uni-th>
-						<uni-th width="100">区间均速</uni-th>
-						<uni-th width="60">日期</uni-th>
+						<uni-th>{{ $t('route.station') }}</uni-th>
+						<uni-th width="70">{{ $t('route.trainNumber') }}</uni-th>
+						<uni-th width="60">{{ $t('route.arrival') }}</uni-th>
+						<uni-th width="60">{{ $t('route.departure') }}</uni-th>
+						<uni-th width="80">{{ $t('route.distance') }}</uni-th>
+						<uni-th width="100">{{ $t('route.averageSpeed') }}</uni-th>
+						<uni-th width="60">{{ $t('route.day') }}</uni-th>
 						</uni-tr>
 					<uni-tr v-for="(item,index) in filteredTimetable" :key="index" style="border:none"
 						hover-class="ux-bg-grey5">
@@ -205,7 +205,7 @@
 						<uni-td style="border:none">{{item.depart || item.departTime || ''}}</uni-td>
 						<uni-td style="border:none">{{item.distance || '0'}} km</uni-td>
 						<uni-td style="border:none">{{item.speed ? item.speed.toFixed(1) : '-'}} km/h</uni-td>
-						<uni-td style="border:none">{{item.day || '当'}}日</uni-td>
+						<uni-td style="border:none">{{ timetableDay(item.day) }}</uni-td>
 						</uni-tr>
 				</uni-table>
 			</view>
@@ -214,7 +214,7 @@
 				<!-- 座位号显示 -->
 				<view v-if="routeData.seat" class="ux-bg-white ux-border-radius ux-padding ux-mt">
 					<view class="ux-flex ux-space-between ux-align-items-center">
-						<text class="ux-bold" style="font-size: 32rpx;">座位号</text>
+						<text class="ux-bold" style="font-size: 32rpx;">{{ $t('route.seatNumber') }}</text>
 						<text class="ux-text-small ux-color-primary">{{ routeData.seat }}</text>
 					</view>
 				</view>
@@ -244,17 +244,9 @@ export default {
 			routeData: {},
 			filteredTimetable: [],
 			cardColor: "#114598",
-			topTabList: [{
-				name: '时刻',
-			}, {
-				name: '运行',
-			}, {
-				name: '其他'
-			}],
 			selectIndex: 0,
-			carMap: CAR_PERFORMANCE,
-			carImageUrl: "", 
-			imageUploaderUsername: "暂缺图片",
+			carImageUrl: "",
+			imageUploaderUsername: '',
 			isImageLoading: true,
 			"colorMap": TRAIN_KIND_COLOR_MAP,
 		}
@@ -265,7 +257,32 @@ export default {
 			return `/static/bureauLogo/${this.routeData.bureau}.png`;
 		},
 		trainTypeDesc() {
-			return getTrainTypeDescription(this.routeData.trainNum);
+			const type = getTrainTypeDescription(this.routeData.trainNum);
+			return type ? this.$t(`route.trainType.${type}`) : '';
+		},
+		topTabList() {
+			return [
+				{ name: this.$t('route.scheduleTab') },
+				{ name: this.$t('route.operationsTab') },
+				{ name: this.$t('route.otherTab') }
+			];
+		},
+		carPerformance() {
+			return CAR_PERFORMANCE[this.routeData.car?.replace(' 重联', '')];
+		},
+		diningCarText() {
+			const value = this.carPerformance?.[2];
+			if (!value) return '-';
+			if (value === '不设餐车') return this.$t('route.noDiningCar');
+
+			const match = /^(\d+(?:\/\d+)?)车 (.+)$/.exec(value);
+			if (!match) return value;
+			const [, coach, seating] = match;
+			const params = { coach };
+			if (seating === '有座') return this.$t('route.diningCarSeated', params);
+			if (seating === '无座') return this.$t('route.diningCarUnseated', params);
+			if (seating === '有座(旧)/无座(统)') return this.$t('route.diningCarVariants', params);
+			return value;
 		}
 	},
 	onLoad(options) {
@@ -313,6 +330,14 @@ export default {
 			uni.navigateBack();
 		},
 		getTrainTypeColor,
+		timetableDay(day) {
+			if (day == null || day === '' || /^(?:当|當)(?:日|天)?$/.test(day)) {
+				return this.$t('route.sameDay');
+			}
+			if (day === '次' || day === '次日') return this.$t('route.nextDay');
+			const match = /^(?:第)?(\d+)(?:日|天)?$/.exec(String(day));
+			return match ? this.$t('route.dayNumber', { day: match[1] }) : day;
+		},
 		tabChange(e) {
 			this.selectIndex = e.index;
 		},
@@ -335,7 +360,7 @@ export default {
 
 				if (resp.data && resp.data.success && resp.data.data && resp.data.data.image_url) {
 					this.carImageUrl = resp.data.data.image_url;
-					this.imageUploaderUsername = resp.data.data.uploader_username || '匿名';
+					this.imageUploaderUsername = resp.data.data.uploader_username || '';
 				} else {
 					this.carImageUrl = '';
 				}

@@ -1,25 +1,25 @@
 <template>
 	<view class="bs-page">
 		<view class="bs-head">
-			<text class="bs-title">{{ stationName }}站</text>
+			<text class="bs-title">{{ $t('station.stationWithName', { name: stationName }) }}</text>
 			<view class="bs-kind">
 				<view class="bs-kind-item" :class="{ 'bs-kind-on': kind === 'departure' }"
-					@click="switchKind('departure')"><text>出发</text></view>
+					@click="switchKind('departure')"><text>{{ $t('station.departure') }}</text></view>
 				<view class="bs-kind-item" :class="{ 'bs-kind-on': kind === 'arrival' }"
-					@click="switchKind('arrival')"><text>到达</text></view>
+					@click="switchKind('arrival')"><text>{{ $t('station.arrival') }}</text></view>
 			</view>
 			<view class="bs-exit" hover-class="bs-exit-hover" @click="close"><text class="icon bs-exit-glyph">&#xe5d1;</text></view>
 		</view>
 
 		<view class="bs-row bs-thead">
-			<text class="bs-c-num">车次</text>
-			<text class="bs-c-status">状态</text>
-			<text class="bs-c-from">始发站</text>
-			<text class="bs-c-to">终到站</text>
-			<text class="bs-c-time">时间</text>
-			<text class="bs-c-platform">站台</text>
-			<text class="bs-c-room">候车室</text>
-			<text class="bs-c-port">{{ kind === 'arrival' ? '出站口' : '检票口' }}</text>
+			<text class="bs-c-num">{{ $t('station.trainNumber') }}</text>
+			<text class="bs-c-status">{{ $t('station.status') }}</text>
+			<text class="bs-c-from">{{ $t('station.origin') }}</text>
+			<text class="bs-c-to">{{ $t('station.destination') }}</text>
+			<text class="bs-c-time">{{ $t('station.time') }}</text>
+			<text class="bs-c-platform">{{ $t('station.platform') }}</text>
+			<text class="bs-c-room">{{ $t('station.waitingRoom') }}</text>
+			<text class="bs-c-port">{{ kind === 'arrival' ? $t('station.exit') : $t('station.gate') }}</text>
 		</view>
 
 		<scroll-view class="bs-body" scroll-y @scrolltolower="loadMore">
@@ -40,13 +40,13 @@
 					<view class="bs-c-port"><overflow-marquee :text="joinPorts(kind === 'arrival' ? item.exitPort : item.ticketPort)" /></view>
 				</view>
 				<view v-if="displayed.length === 0" class="bs-empty">
-					<text>本站暂无大屏数据</text>
+					<text>{{ $t('station.noBoardData') }}</text>
 				</view>
 			</view>
 		</scroll-view>
 
 		<view class="bs-foot">
-			<text>信息仅供参考 请以车站现场公告为准 · 已显示 {{ displayed.length }}/{{ list.length }} 条</text>
+			<text>{{ $t('station.boardDisclaimer') }} · {{ $t('station.boardShown', { current: displayed.length, total: list.length }) }}</text>
 		</view>
 	</view>
 </template>
@@ -54,8 +54,7 @@
 <script>
 	import {
 		fetchStationBigScreen,
-		getBigScreenStatusColor,
-		formatBigScreenStatus
+		getBigScreenStatusColor
 	} from '@/scripts/bigscreen.js';
 
 	export default {
@@ -152,7 +151,13 @@
 				return getBigScreenStatusColor(code);
 			},
 			statusText: function(item) {
-				return formatBigScreenStatus(this.kind, item.bigScreenStatus, item.bigScreenStatusCode, item.timeDelay);
+				const { bigScreenStatus: status, bigScreenStatusCode: statusCode, timeDelay } = item;
+				if (!status) return '-';
+				const minutes = Number(timeDelay);
+				if (minutes > 0 && statusCode === 'DELAY') return this.$t('station.boardDelayedMinutes', { minutes });
+				if (minutes > 0 && statusCode === 'EARLY') return this.$t('station.boardEarlyMinutes', { minutes });
+				const key = 'station.boardStatus.' + statusCode;
+				return this.$te(key) ? this.$t(key) : status;
 			}
 		}
 	}

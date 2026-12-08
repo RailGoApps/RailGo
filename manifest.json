@@ -7,6 +7,12 @@
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
+        "locales" : {
+            "zh-Hans" : {},
+            "zh-Hant" : {},
+            "en" : {},
+            "ja" : {}
+        },
         "usingComponents" : true,
         "nvueStyleCompiler" : "uni-app",
         "compilerVersion" : 3,
@@ -196,7 +202,7 @@
             "enable" : true
         }
     },
-    "locale" : "zh-Hans",
+    "locale" : "auto",
     "h5" : {
         "devServer" : {
             "proxy" : {

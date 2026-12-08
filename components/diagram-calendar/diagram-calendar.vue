@@ -3,7 +3,7 @@
 		<!-- 日历头部 - 显示年月和切换按钮 -->
 		<view class="calendar-header">
 			<view class="arrow-btn" @click="prevMonth">❮</view>
-			<view class="month-title">{{ currentYear }}年{{ currentMonth + 1 }}月</view>
+			<view class="month-title">{{ $t('calendar.month', { year: currentYear, month: $t('calendar.month' + (currentMonth + 1)) }) }}</view>
 			<view class="arrow-btn" @click="nextMonth">❯</view>
 		</view>
 
@@ -33,13 +33,15 @@
 		},
 		data() {
 			return {
-				weekDays: ['日', '一', '二', '三', '四', '五', '六'],
 				currentDate: new Date(),
 				currentYear: new Date().getFullYear(),
 				currentMonth: new Date().getMonth()
 			};
 		},
 		computed: {
+			weekDays() {
+				return this.$t('calendar.weekdays').split(',');
+			},
 			days() {
 				const year = this.currentYear;
 				const month = this.currentMonth;

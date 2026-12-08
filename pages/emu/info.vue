@@ -31,15 +31,15 @@
 
 			<view class="ux-flex ux-row ux-mb" style="gap: 16rpx; margin-top: 25rpx;">
 				<view v-if="emuData.railway_travel_code_enabled" class="status-mini-badge badge-green">
-					<text class="icon" style="font-size: 24rpx; margin-right: 8rpx;">&#xe642;</text>铁路畅行扫码服务
+					<text class="icon" style="font-size: 24rpx; margin-right: 8rpx;">&#xe642;</text>{{ $t('emu.travelCode') }}
 				</view>
 				<view v-if="emuData.is_public" class="status-mini-badge badge-blue">
-					<text class="icon" style="font-size: 24rpx; margin-right: 8rpx;">&#xe7fd;</text>对外运营
+					<text class="icon" style="font-size: 24rpx; margin-right: 8rpx;">&#xe7fd;</text>{{ $t('emu.inPublicService') }}
 				</view>
 			</view>
 
 			<view class="ux-text-center ux-padding-small ux-mb ux-h6 info-bar" style="margin-bottom: 35rpx;">
-				<text class="ux-bold">信息仅供参考 请以实际为准</text>
+				<text class="ux-bold">{{ $t('emu.detailDisclaimer') }}</text>
 			</view>
 
 			<view class="ux-bg-white ux-border-radius" style="overflow: hidden; margin-bottom: 30rpx;" v-if="carImageUrl">
@@ -48,14 +48,14 @@
 				</view>
 				<view class="ux-flex ux-space-between ux-padding-small ux-color-white" style="background-color: #114598;">
 					<text class="ux-text-small ux-bold">{{ emuData.model }}</text>
-					<text class="ux-text-small" style="opacity: 0.8;">Copyright {{ imageUploaderUsername }}</text>
+					<text class="ux-text-small" style="opacity: 0.8;">{{ $t('emu.photoCredit', { author: imageUploaderUsername || $t('emu.railEnthusiast') }) }}</text>
 				</view>
 			</view>
 
 			</view>
 			<view class="emu-main">
 			<block v-if="recentRuns && recentRuns.length > 0">
-				<uni-section title="最近运行动态" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
+				<uni-section :title="$t('emu.recentRuns')" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
 				
 				<view class="recent-run-container">
 					<view v-for="(run, rIdx) in recentRuns" :key="rIdx" class="run-magic-card" hover-class="ux-bg-grey8" @click="goToResult(run.trainNum)">
@@ -72,29 +72,29 @@
 				</view>
 			</block>
 
-			<uni-section title="车厢设施" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
+			<uni-section :title="$t('emu.facilities')" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
 			
 			<view class="facility-grid">
 				<view class="facility-card">
 					<view class="facility-header">
 						<uni-icons type="link" size="16" color="#114598"></uni-icons>
-						<text class="facility-title">电源/充电口位置</text>
+						<text class="facility-title">{{ $t('emu.socketLocation') }}</text>
 					</view>
-					<text class="facility-desc">{{ emuData.socket_location || '暂无数据' }}</text>
+					<text class="facility-desc">{{ emuData.socket_location || $t('emu.noData') }}</text>
 				</view>
 
 				<view class="facility-card">
 					<view class="facility-header">
 						<uni-icons type="person" size="16" color="#114598"></uni-icons>
-						<text class="facility-title">卫生间配置</text>
+						<text class="facility-title">{{ $t('emu.toilets') }}</text>
 					</view>
-					<text class="facility-desc">{{ emuData.toilet_status || '暂无数据' }}</text>
+					<text class="facility-desc">{{ emuData.toilet_status || $t('emu.noData') }}</text>
 				</view>
 
 				<view class="facility-card" v-if="emuData.business_seat_type && emuData.business_seat_type !== '-'">
 					<view class="facility-header">
 						<uni-icons type="vip" size="16" color="#114598"></uni-icons>
-						<text class="facility-title">商务座舱类型</text>
+						<text class="facility-title">{{ $t('emu.businessSeatType') }}</text>
 					</view>
 					<text class="facility-desc">{{ emuData.business_seat_type }}</text>
 				</view>
@@ -102,44 +102,44 @@
 				<view class="facility-card">
 					<view class="facility-header">
 						<uni-icons type="checkbox" size="16" :color="emuData.first_class_power_legrest ? '#27ae60' : '#bbbbbb'"></uni-icons>
-						<text class="facility-title">一等座电动腿托</text>
+						<text class="facility-title">{{ $t('emu.firstClassLegrest') }}</text>
 					</view>
 					<text class="facility-desc" :style="emuData.first_class_power_legrest ? 'color:#27ae60;' : 'color:#666666;'">
-						{{ emuData.first_class_power_legrest ? '配备' : '未配备' }}
+						{{ emuData.first_class_power_legrest ? $t('emu.equipped') : $t('emu.notEquipped') }}
 					</text>
 				</view>
 			</view>
 
-			<uni-section title="生产与制造" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
+			<uni-section :title="$t('emu.production')" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
 			
 			<view class="ux-bg-white ux-border-radius ux-padding shadow-card">
 				<view class="tech-row">
-					<text class="label">动车制造厂</text>
+					<text class="label">{{ $t('emu.powerCarManufacturer') }}</text>
 					<text class="val">{{ emuData.trainset_manufacturer || '-' }}</text>
 				</view>
 				<view class="tech-divider"></view>
 				<view class="tech-row">
-					<text class="label">拖车制造厂</text>
+					<text class="label">{{ $t('emu.trailerManufacturer') }}</text>
 					<text class="val">{{ emuData.trailer_manufacturer || '-' }}</text>
 				</view>
 				<view class="tech-divider"></view>
 				<view class="tech-row">
-					<text class="label">生产时间</text>
+					<text class="label">{{ $t('emu.manufactureDate') }}</text>
 					<text class="val consolas">{{ emuData.manufacture_month || '-' }}</text>
 				</view>
 			</view>
 
 			<block v-if="(emuData.remark && emuData.remark.model) || (emuData.remark && emuData.remark.car && emuData.remark.car.note)">
-				<uni-section title="综合车组乘坐备注" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
+				<uni-section :title="$t('emu.travelNotes')" type="line" style="background-color: transparent;" title-font-size="28rpx" class="section-title"></uni-section>
 				
 				<view class="ux-bg-white ux-border-radius ux-padding shadow-card ux-flex ux-flex-column" style="gap: 20rpx;">
 					<view v-if="emuData.remark.model" class="remark-box box-blue">
-						<text class="remark-title"><uni-icons type="info-filled" size="14" color="#114598" style="margin-right: 6rpx;"></uni-icons>车型备注：</text>
+						<text class="remark-title"><uni-icons type="info-filled" size="14" color="#114598" style="margin-right: 6rpx;"></uni-icons>{{ $t('emu.modelNoteLabel') }}</text>
 						<text class="remark-content">{{ emuData.remark.model }}</text>
 					</view>
 					
 					<view v-if="emuData.remark.car && emuData.remark.car.note" class="remark-box box-orange">
-						<text class="remark-title"><uni-icons type="warn-filled" size="14" color="#e65100" style="margin-right: 6rpx;"></uni-icons>本车备注：</text>
+						<text class="remark-title"><uni-icons type="warn-filled" size="14" color="#e65100" style="margin-right: 6rpx;"></uni-icons>{{ $t('emu.trainsetNoteLabel') }}</text>
 						<text class="remark-content">{{ emuData.remark.car.note }}</text>
 					</view>
 				</view>
@@ -149,11 +149,11 @@
 
 		</view>
 		<view v-if="!loading && !emuData.id" class="ux-text-center ux-padding" style="margin-top: 100rpx;">
-			<text class="ux-opacity-5">—— 未检索到该车组的详细档案 ——</text>
+			<text class="ux-opacity-5">{{ $t('emu.noProfile') }}</text>
 		</view>
 		
 		<view class="ux-flex ux-row ux-justify-content-center" style="margin-top: 60rpx;">
-			<text class="ux-text-small ux-opacity-3">—— 数据来源: crh.lihugang.top & RailGo  ——</text>
+			<text class="ux-text-small ux-opacity-3">{{ $t('emu.source') }}</text>
 		</view>
 		<railgo-loader></railgo-loader>
 	</view>
@@ -184,7 +184,7 @@ export default {
 		if (this.emuId) {
 			this.fetchCarInfo();
 		} else {
-			uni.showToast({ title: "车号参数丢失", icon: "none" });
+			uni.showToast({ title: this.$t('emu.missingTrainsetId'), icon: "none" });
 		}
 	},
 	onShow() {
@@ -198,7 +198,7 @@ export default {
 		},
 		async fetchCarInfo() {
 			this.loading = true;
-			showLoader("拉取档案中...");
+			showLoader(this.$t('emu.loadingProfile'));
 			
 			try {
 				const assignmentBase = uni.getStorageSync('service_source_emu_assignment') || 'https://emu.railgo.zenglingkun.cn';
@@ -264,7 +264,7 @@ export default {
 				
 				if (resp && resp.data && resp.data.success && resp.data.data && resp.data.data.image_url) {
 					this.carImageUrl = resp.data.data.image_url;
-					this.imageUploaderUsername = resp.data.data.uploader_username || '铁道迷';
+					this.imageUploaderUsername = resp.data.data.uploader_username || '';
 				} else {
 					this.carImageUrl = "";
 				}

@@ -4,10 +4,10 @@
 
 		<!-- 头部标题区 -->
 		<view class="ux-padding page-header-area" style="padding-top: 10rpx;">
-			<view class="header-badge">RailGo Exclusive</view>
-			<text class="ux-h2 page-title">专属纪念票</text>
-			<text class="page-subtitle">定制您的专属铁路记忆，留下每一次出发的感动</text>
-			<text class="page-subtitle">下方总览区仅用于核对信息，点击生成后会生成对应图片</text>
+			<view class="header-badge">{{ $t('ticket.badge') }}</view>
+			<text class="ux-h2 page-title">{{ $t('ticket.title') }}</text>
+			<text class="page-subtitle">{{ $t('ticket.subtitle') }}</text>
+			<text class="page-subtitle">{{ $t('ticket.previewHint') }}</text>
 		</view>
 
 		<!-- 预览区：未生成时为实时模拟票面，生成后展示接口返回的图片 -->
@@ -36,27 +36,27 @@
 
 				<view class="tm-grid">
 					<view class="tm-cell">
-						<text class="tm-label">年月日</text>
+						<text class="tm-label">{{ $t('ticket.date') }}</text>
 						<text class="tm-value consolas">{{ date || '—' }}</text>
 					</view>
 					<view class="tm-cell">
-						<text class="tm-label">开车时间</text>
+						<text class="tm-label">{{ $t('ticket.departureTime') }}</text>
 						<text class="tm-value consolas">{{ time || '—' }}</text>
 					</view>
 					<view class="tm-cell">
-						<text class="tm-label">检票口</text>
+						<text class="tm-label">{{ $t('ticket.checkGate') }}</text>
 						<text class="tm-value consolas">{{ checkGate || '—' }}</text>
 					</view>
 					<view class="tm-cell">
-						<text class="tm-label">坐席类别</text>
+						<text class="tm-label">{{ $t('ticket.seatClass') }}</text>
 						<text class="tm-value">{{ seatClass || '—' }}</text>
 					</view>
 					<view class="tm-cell">
-						<text class="tm-label">车厢 · 座位</text>
+						<text class="tm-label">{{ $t('ticket.coachAndSeat') }}</text>
 						<text class="tm-value consolas">{{ coachSeatText }}</text>
 					</view>
 					<view class="tm-cell">
-						<text class="tm-label">铺别</text>
+						<text class="tm-label">{{ $t('ticket.berth') }}</text>
 						<text class="tm-value">{{ berthText }}</text>
 					</view>
 				</view>
@@ -68,8 +68,8 @@
 
 				<view class="tm-foot">
 					<view class="tm-passenger">
-						<text class="tm-name">{{ passenger || '乘车人姓名' }}</text>
-						<text class="tm-id consolas">{{ documentId || '证件号码' }}</text>
+						<text class="tm-name">{{ passenger || $t('ticket.passenger') }}</text>
+						<text class="tm-id consolas">{{ documentId || $t('ticket.documentId') }}</text>
 					</view>
 					<view class="tm-amount">
 						<text class="tm-amount-num consolas">{{ amountText }}</text>
@@ -85,8 +85,8 @@
 			<!-- 生成结果 -->
 			<block v-else>
 				<view v-if="imageError" class="result-error">
-					<text class="re-text">纪念票生成失败，请检查网络后重试</text>
-					<text class="re-retry" @click="generate">点击重试</text>
+					<text class="re-text">{{ $t('ticket.generateFailed') }}</text>
+					<text class="re-retry" @click="generate">{{ $t('ticket.retry') }}</text>
 				</view>
 				<view v-else class="result-card shadow-card" :style="imgLoading ? 'min-height: 420rpx;' : ''">
 					<image :key="requestSeq" :src="ticketUrl" mode="widthFix"
@@ -94,12 +94,12 @@
 						@click="previewImage"></image>
 					<view v-if="imgLoading" class="result-loading">
 						<view class="loading-spinner"></view>
-						<text class="ux-text-small ux-color-grey2" style="margin-top: 16rpx;">正在生成纪念票…</text>
+						<text class="ux-text-small ux-color-grey2" style="margin-top: 16rpx;">{{ $t('ticket.generating') }}</text>
 					</view>
 				</view>
 				<view class="action-row">
-					<button class="action-btn" hover-class="ux-tap" @click="saveImage">保存图片</button>
-					<button class="action-btn action-btn-solid" hover-class="ux-tap" @click="generate">重新生成</button>
+					<button class="action-btn" hover-class="ux-tap" @click="saveImage">{{ $t('ticket.saveImage') }}</button>
+					<button class="action-btn action-btn-solid" hover-class="ux-tap" @click="generate">{{ $t('ticket.regenerate') }}</button>
 				</view>
 			</block>
 		</view>
@@ -111,37 +111,37 @@
 				<view class="form-group">
 					<view class="group-title">
 						<view class="group-bar"></view>
-						<text class="group-text">区间与车次</text>
+						<text class="group-text">{{ $t('ticket.segmentAndTrain') }}</text>
 					</view>
 					<view class="fg-grid">
 						<view class="fg-field">
-							<text class="fg-label">出发站 · 中文</text>
-							<input class="fg-input" v-model="fromZh" placeholder="如：上海" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.fromZh') }}</text>
+							<input class="fg-input" v-model="fromZh" :placeholder="$t('ticket.placeholder.fromZh')" placeholder-class="fg-ph"
 								maxlength="20" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">出发站 · 英文</text>
-							<input class="fg-input" v-model="fromEn" placeholder="如：Shanghai" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.fromEn') }}</text>
+							<input class="fg-input" v-model="fromEn" :placeholder="$t('ticket.placeholder.fromEn')" placeholder-class="fg-ph"
 								maxlength="30" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">到达站 · 中文</text>
-							<input class="fg-input" v-model="toZh" placeholder="如：北京" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.toZh') }}</text>
+							<input class="fg-input" v-model="toZh" :placeholder="$t('ticket.placeholder.toZh')" placeholder-class="fg-ph"
 								maxlength="20" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">到达站 · 英文</text>
-							<input class="fg-input" v-model="toEn" placeholder="如：Beijing" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.toEn') }}</text>
+							<input class="fg-input" v-model="toEn" :placeholder="$t('ticket.placeholder.toEn')" placeholder-class="fg-ph"
 								maxlength="30" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">检票口</text>
-							<input class="fg-input" v-model="checkGate" placeholder="如：A12" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.checkGate') }}</text>
+							<input class="fg-input" v-model="checkGate" :placeholder="$t('ticket.placeholder.checkGate')" placeholder-class="fg-ph"
 								maxlength="10" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">车次号</text>
-							<input class="fg-input" v-model="train" placeholder="如：G1234" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.trainNumber') }}</text>
+							<input class="fg-input" v-model="train" :placeholder="$t('ticket.placeholder.train')" placeholder-class="fg-ph"
 								maxlength="10" @blur="formatTrain" />
 						</view>
 					</view>
@@ -151,40 +151,40 @@
 				<view class="form-group">
 					<view class="group-title">
 						<view class="group-bar"></view>
-						<text class="group-text">席位信息</text>
+						<text class="group-text">{{ $t('ticket.seatInfo') }}</text>
 					</view>
 					<view class="fg-grid">
 						<view class="fg-field">
-							<text class="fg-label">金额（元）</text>
-							<input class="fg-input" type="digit" v-model="amount" placeholder="如：600.0"
+							<text class="fg-label">{{ $t('ticket.amountCny') }}</text>
+							<input class="fg-input" type="digit" v-model="amount" :placeholder="$t('ticket.placeholder.amount')"
 								placeholder-class="fg-ph" maxlength="10" @blur="formatAmount" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">坐席类别</text>
-							<input class="fg-input" v-model="seatClass" placeholder="如：硬卧" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.seatClass') }}</text>
+							<input class="fg-input" v-model="seatClass" :placeholder="$t('ticket.placeholder.seatClass')" placeholder-class="fg-ph"
 								maxlength="12" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">车厢号</text>
-							<input class="fg-input" v-model="coach" placeholder="如：09" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.coach') }}</text>
+							<input class="fg-input" v-model="coach" :placeholder="$t('ticket.placeholder.coach')" placeholder-class="fg-ph"
 								maxlength="5" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">座位号</text>
-							<input class="fg-input" v-model="seat" placeholder="如：015" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.seat') }}</text>
+							<input class="fg-input" v-model="seat" :placeholder="$t('ticket.placeholder.seat')" placeholder-class="fg-ph"
 								maxlength="10" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">铺别</text>
+							<text class="fg-label">{{ $t('ticket.berth') }}</text>
 							<picker :range="berthList" @change="onBerthChange">
 								<view class="fg-input fg-picker">
-									<text :class="berth ? 'fg-picker-val' : 'fg-ph'">{{ berth || '请选择铺别' }}</text>
+									<text :class="berth ? 'fg-picker-val' : 'fg-ph'">{{ berthLabel }}</text>
 									<text class="icon fg-chev">&#xe5c8;</text>
 								</view>
 							</picker>
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">完整票号</text>
+							<text class="fg-label">{{ $t('ticket.ticketNumber') }}</text>
 							<input class="fg-input" v-model="ticketNo" placeholder=""
 								placeholder-class="fg-ph" maxlength="32" />
 						</view>
@@ -195,11 +195,11 @@
 				<view class="form-group">
 					<view class="group-title">
 						<view class="group-bar"></view>
-						<text class="group-text">乘车信息</text>
+						<text class="group-text">{{ $t('ticket.tripInfo') }}</text>
 					</view>
 					<view class="fg-grid">
 						<view class="fg-field">
-							<text class="fg-label">年月日</text>
+							<text class="fg-label">{{ $t('ticket.date') }}</text>
 							<picker mode="date" :value="date" @change="onDateChange">
 								<view class="fg-input fg-picker">
 									<text class="fg-picker-val consolas">{{ date }}</text>
@@ -208,31 +208,31 @@
 							</picker>
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">开车时间</text>
+							<text class="fg-label">{{ $t('ticket.departureTime') }}</text>
 							<picker mode="time" :value="time" @change="onTimeChange">
 								<view class="fg-input fg-picker">
-									<text :class="time ? 'fg-picker-val consolas' : 'fg-ph'">{{ time || '选择时间' }}</text>
+									<text :class="time ? 'fg-picker-val consolas' : 'fg-ph'">{{ time || $t('ticket.selectTime') }}</text>
 									<text class="icon fg-chev">&#xe5c8;</text>
 								</view>
 							</picker>
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">乘车人姓名</text>
-							<input class="fg-input" v-model="passenger" placeholder="如：张三" placeholder-class="fg-ph"
+							<text class="fg-label">{{ $t('ticket.passenger') }}</text>
+							<input class="fg-input" v-model="passenger" :placeholder="$t('ticket.placeholder.passenger')" placeholder-class="fg-ph"
 								maxlength="30" />
 						</view>
 						<view class="fg-field">
-							<text class="fg-label">乘车人证件号</text>
-							<input class="fg-input" type="idcard" v-model="documentId" placeholder="请输入证件号码"
+							<text class="fg-label">{{ $t('ticket.documentId') }}</text>
+							<input class="fg-input" type="idcard" v-model="documentId" :placeholder="$t('ticket.placeholder.documentId')"
 								placeholder-class="fg-ph" maxlength="25" />
 						</view>
 					</view>
 				</view>
 			</view><br>
 			<button type="primary" style="background-color:#114598;color:#ffffff;" hover-class="ux-tap"
-				@click="generate">生成专属纪念票</button>
+				@click="generate">{{ $t('ticket.generate') }}</button>
 
-			<text class="disclaimer">生成的纪念票仅供个人纪念使用，无任何效力</text>
+			<text class="disclaimer">{{ $t('ticket.disclaimer') }}</text>
 		</view>
 
 		<railgo-loader></railgo-loader>
@@ -244,6 +244,12 @@
 	import RailgoLoader from "@/components/railgo-loader/railgo-loader.vue";
 
 	const TICKET_API = 'https://next.railgo.zenglingkun.cn/api/v2/ticket?ticket=';
+	const BERTH_OPTIONS = [
+		{ value: '上铺', key: 'ticket.berthUpper' },
+		{ value: '中铺', key: 'ticket.berthMiddle' },
+		{ value: '下铺', key: 'ticket.berthLower' },
+		{ value: '无', key: 'ticket.berthNone' }
+	];
 
 	export default {
 		components: {
@@ -262,7 +268,6 @@
 				coach: '',
 				seat: '',
 				berth: '',
-				berthList: ['上铺', '中铺', '下铺', '无'],
 				ticketNo: '',
 				date: '',
 				time: '',
@@ -275,6 +280,13 @@
 			};
 		},
 		computed: {
+			berthList() {
+				return BERTH_OPTIONS.map(({ key }) => this.$t(key));
+			},
+			berthLabel() {
+				const option = BERTH_OPTIONS.find(({ value }) => value === this.berth);
+				return this.$t(option?.key || 'ticket.selectBerth');
+			},
 			coachSeatText() {
 				const c = String(this.coach || '').trim();
 				const s = String(this.seat || '').trim();
@@ -285,7 +297,7 @@
 			},
 			berthText() {
 				if (!this.berth || this.berth === '无') return '—';
-				return this.berth;
+				return this.berthLabel;
 			},
 			amountText() {
 				return this.amount === '' ? '—' : '¥' + this.amount;
@@ -319,7 +331,7 @@
 				this.train = String(this.train || '').trim().toUpperCase();
 			},
 			onBerthChange(e) {
-				this.berth = this.berthList[Number(e.detail.value)] || '';
+				this.berth = BERTH_OPTIONS[Number(e.detail.value)]?.value || '';
 			},
 			onDateChange(e) {
 				this.date = e.detail.value || '';
@@ -331,27 +343,26 @@
 				this.formatAmount();
 				this.formatTrain();
 				const required = [
-					['出发站（中文）', this.fromZh],
-					['出发站（英文）', this.fromEn],
-					['到达站（中文）', this.toZh],
-					['到达站（英文）', this.toEn],
-					['检票口', this.checkGate],
-					['车次号', this.train],
-					['金额', this.amount],
-					['坐席类别', this.seatClass],
-					['车厢号', this.coach],
-					['座位号', this.seat],
-					['完整票号', this.ticketNo],
-					['年月日', this.date],
-					['开车时间', this.time],
-					['乘车人姓名', this.passenger],
-					['乘车人证件号', this.documentId]
+					['ticket.fromZh', this.fromZh],
+					['ticket.fromEn', this.fromEn],
+					['ticket.toZh', this.toZh],
+					['ticket.toEn', this.toEn],
+					['ticket.checkGate', this.checkGate],
+					['ticket.trainNumber', this.train],
+					['ticket.amountCny', this.amount],
+					['ticket.seatClass', this.seatClass],
+					['ticket.coach', this.coach],
+					['ticket.seat', this.seat],
+					['ticket.ticketNumber', this.ticketNo],
+					['ticket.date', this.date],
+					['ticket.departureTime', this.time],
+					['ticket.passenger', this.passenger],
+					['ticket.documentId', this.documentId]
 				];
-				const missing = required.filter(([label, val]) => {
-					if (label === '金额') return String(val).trim() === '' || isNaN(parseFloat(val));
-					return String(val || '').trim() === '';
-				}).map(([label]) => label);
-				return missing;
+				return required.filter(([key, value]) => {
+					if (key === 'ticket.amountCny') return Number.isNaN(parseFloat(value));
+					return String(value || '').trim() === '';
+				}).map(([key]) => key);
 			},
 			buildPayload() {
 				return {
@@ -375,8 +386,11 @@
 				if (this.imgLoading) return;
 				const missing = this.validate();
 				if (missing.length > 0) {
-					const tip = missing.length === 1 ? missing[0] : missing[0] + ' 等' + missing.length + '项';
-					uni.showToast({ icon: 'none', title: '请填写：' + tip });
+					const field = this.$t(missing[0]);
+					const title = missing.length === 1
+						? this.$t('ticket.requiredField', { field })
+						: this.$t('ticket.requiredFields', { field, count: missing.length });
+					uni.showToast({ icon: 'none', title });
 					return;
 				}
 
@@ -384,7 +398,7 @@
 				this.imgLoading = true;
 				this.requestSeq++;
 				this.ticketUrl = TICKET_API + encodeURIComponent(JSON.stringify(this.buildPayload()));
-				showLoader('正在生成纪念票...');
+				showLoader(this.$t('ticket.generating'));
 
 				this.$nextTick(() => {
 					try {
@@ -408,7 +422,7 @@
 				} catch (e) {}
 			},
 			saveImage() {
-				showLoader('正在保存...');
+				showLoader(this.$t('ticket.saving'));
 				uni.downloadFile({
 					url: this.ticketUrl,
 					success: (res) => {
@@ -416,13 +430,13 @@
 							this.saveImageToAlbum(res.tempFilePath);
 						} else {
 							hideLoader();
-							uni.showToast({ title: '下载失败', icon: 'none' });
+							uni.showToast({ title: this.$t('ticket.downloadFailed'), icon: 'none' });
 						}
 					},
 					fail: (err) => {
 						hideLoader();
 						console.error('下载纪念票失败:', err);
-						uni.showToast({ title: '下载失败，请检查网络', icon: 'none' });
+						uni.showToast({ title: this.$t('ticket.downloadNetworkFailed'), icon: 'none' });
 					}
 				});
 			},
@@ -436,11 +450,11 @@
 				uni.saveImageToPhotosAlbum({
 					filePath,
 					success: () => {
-						uni.showToast({ title: '已保存到相册', icon: 'none' });
+						uni.showToast({ title: this.$t('ticket.savedToAlbum'), icon: 'none' });
 					},
 					fail: (e) => {
 						console.error('纪念票保存失败', e);
-						uni.showToast({ title: '保存到相册失败', icon: 'none' });
+						uni.showToast({ title: this.$t('ticket.saveToAlbumFailed'), icon: 'none' });
 					},
 					complete: () => {
 						hideLoader();
@@ -450,11 +464,11 @@
 			downloadInBrowser(href) {
 				const link = document.createElement('a');
 				link.href = href;
-				link.download = (this.train || 'RailGo') + ' 纪念票.png';
+				link.download = this.$t('ticket.downloadName', { train: this.train || 'RailGo' }) + '.png';
 				document.body.appendChild(link);
 				link.click();
 				document.body.removeChild(link);
-				uni.showToast({ title: '已开始下载', icon: 'none' });
+				uni.showToast({ title: this.$t('ticket.downloadStarted'), icon: 'none' });
 			}
 		}
 	};

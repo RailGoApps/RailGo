@@ -9,12 +9,12 @@
 				<view class="ux-bg-white ux-border-radius ux-padding ux-mb-small">
 					<view class="ux-flex ux-align-items-center ux-space-between">
 						<view>
-							<text class="ux-h4 ux-bold">{{coachData.trainStyle || '未知车型'}}</text><br/>
-							<text class="ux-text-small ux-color-grey">今日担当 {{coachData.carCode || '暂无车号'}}</text>
+							<text class="ux-h4 ux-bold">{{ coachData.trainStyle || $t('train.unknownModel') }}</text><br/>
+							<text class="ux-text-small ux-color-grey">{{ $t('train.todaysAllocation', { number: coachData.carCode || $t('train.noFleetNumber') }) }}</text>
 						</view>
 						<view class="ux-text-right">
 							<text class="ux-badge ux-text-small ux-color-white" style="background-color:#114598; padding:5rpx 15rpx;">
-								{{coachData.carType || '动车组'}}
+								{{ coachData.carType || $t('train.emu') }}
 							</text>
 						</view>
 					</view>
@@ -38,7 +38,7 @@
 			</view>
 
 			<view v-if="!loading && (!coachData || !coachData.coachPicList || coachData.coachPicList.length === 0)" class="ux-flex ux-justify-content-center ux-pt-large">
-				<text class="ux-text-small ux-opacity-3">暂无该车次车型图片信息</text>
+				<text class="ux-text-small ux-opacity-3">{{ $t('train.noModelPictures') }}</text>
 			</view>
 
 		</view>
@@ -59,7 +59,7 @@
 		watch: {
 			loading(val) {
 				if (val) {
-					showLoader('正在获取 ' + this.trainCode + ' 车型数据...');
+					showLoader(this.$t('train.fetchingModel', { train: this.trainCode }));
 				} else {
 					hideLoader();
 				}
@@ -80,7 +80,7 @@
 				this.trainCode = options.train.toUpperCase();
 				this.getData();
 			} else {
-				uni.showToast({ title: '参数缺失', icon: 'none' });
+				uni.showToast({ title: this.$t('train.missingParameters'), icon: 'none' });
 			}
 		},
 		methods: {

@@ -31,7 +31,7 @@
 						<view class="ux-flex ux-align-items-center ux-justify-content-end">
 							<view v-for="(tag,i) in data.type" :key="i">
 								<text class="ux-badge ux-color-white ux-mr-small"
-									:style="'background-color:'+badgeFlag[tag]">{{tag}}</text>
+									:style="'background-color:'+badgeFlag[tag]">{{ badgeLabels[tag] ? $t(badgeLabels[tag]) : tag }}</text>
 							</view>
 						</view>
 						<view class="ux-mr-small ux-text-right">
@@ -42,7 +42,7 @@
 						</view>
 					</view>
 					<view>
-						<text class="ux-h3">{{data.name}}站</text><br>
+						<text class="ux-h3">{{ $t('station.stationWithName', { name: data.name }) }}</text><br>
 						<text class="ux-text-small">{{data.pinyin}} Station</text>
 					</view>
 				</view>
@@ -50,14 +50,14 @@
 					style="border-bottom-left-radius:10rpx;border-bottom-right-radius:10rpx;"
 					:style="'background-color:'+(Array.isArray(data.type) && data.type.includes('客') ? '#114598' : (Array.isArray(data.type) && data.type.includes('货')? '#eeba67': '#85929e'))">
 					<text>{{data.pinyinTriple}}/-{{data.telecode}}</text>
-					<text>{{data.bureau}} {{data.belong}}辖 <template
-							v-if="data.level && data.level !== '未知'">&nbsp;{{data.level}}站</template></text>
+					<text>{{ $t('station.jurisdiction', { bureau: data.bureau || '', division: data.belong || '' }) }} <template
+							v-if="data.level && data.level !== '未知'">&nbsp;{{ $t('station.stationLevel', { level: stationLevelLabels[data.level] ? $t(stationLevelLabels[data.level]) : data.level }) }}</template></text>
 				</view>
 			</view>
 
 			<!-- 车站类型确定前不渲染选项卡，避免“路线”等临时标签闪现 -->
 			<view v-if="!headerSkeleton && !isWide" class="ux-flex ux-justify-content-center">
-				<uv-tabs :list="topTabList" :current="selectIndex" lineWidth="60" lineColor="#114598" :activeStyle="{
+				<uv-tabs :list="displayTopTabs" :current="selectIndex" lineWidth="60" lineColor="#114598" :activeStyle="{
 							color: '#303133',
 							fontWeight: 'bold',
 							transform: 'scale(1.05)'
@@ -69,7 +69,7 @@
 			</view>
 
 			<view v-show="isWide || activeTabName === '交通'" class="ux-pt station-traffic">
-				<uni-section v-if="isWide && trafficData !== null" title="交通信息" type="line" title-font-size="28rpx" style="background-color: transparent;" />
+				<uni-section v-if="isWide && trafficData !== null" :title="$t('station.trafficInfo')" type="line" title-font-size="28rpx" style="background-color: transparent;" />
 				<view v-if="trafficData === null" class="sk-list" style="margin-top:20rpx;">
 					<view class="sk-row">
 						<skeleton v-for="c in 4" :key="c" flex w="0" h="56rpx" radius="10rpx" mr="12rpx" />
@@ -118,17 +118,17 @@
 					</view>
 				</view>
 				<view v-else-if="trafficData === false" class="ux-padding ux-text-center">
-					<text>暂无本站交通信息</text>
+					<text>{{ $t('station.noStationTraffic') }}</text>
 				</view>
 				<view v-else class="ux-padding ux-text-center">
-					<text>暂无交通信息</text>
+					<text>{{ $t('station.noTraffic') }}</text>
 				</view>
 			</view>
 			</scroll-view>
 			<scroll-view :show-scrollbar="false" v-show="isWide || activeTabName !== '交通'" class="station-main" :scroll-y="isWide" :style="isWide ? { height: paneHeight + 'px' } : {}"
 				:lower-threshold="100" @scrolltolower="onMainScroll">
 				<view v-if="!headerSkeleton && isWide" class="ux-flex ux-justify-content-center station-main-tabs">
-					<uv-tabs :list="wideTabList" :current="wideTabIndex" lineWidth="60" lineColor="#114598"
+					<uv-tabs :list="displayWideTabs" :current="wideTabIndex" lineWidth="60" lineColor="#114598"
 						:activeStyle="{ color: '#303133', fontWeight: 'bold', transform: 'scale(1.05)' }"
 						:inactiveStyle="{ color: '#606266', transform: 'scale(1)' }"
 						itemStyle="height: 34px;padding-left:30px;padding-right:30px;" class="ux-mt-small"
@@ -155,18 +155,18 @@
 						<button class="ux-flex1 ux-mr-small ux-bg-primary ux-color-white" size="mini"
 							@click="openSortMenu()">
 							<view class="ux-flex ux-align-items-center ux-justify-content-center">
-								<text class="icon">&#xe164;</text>&nbsp;排序
+								<text class="icon">&#xe164;</text>&nbsp;{{ $t('station.sort') }}
 							</view>
 						</button>
 						<button class="ux-flex1 ux-ml-small ux-bg-primary ux-color-white" size="mini"
 							@click="openFilterMenu()">
 							<view class="ux-flex ux-align-items-center ux-justify-content-center">
-								<text class="icon">&#xe06d;</text>&nbsp;筛选
+								<text class="icon">&#xe06d;</text>&nbsp;{{ $t('station.filter') }}
 							</view>
 						</button>
 					</view>
 					<view class="ux-mt-small">
-						<text class="ux-text-small ux-opacity-5">共查询到 {{showTrains.length}} 个车次</text>
+						<text class="ux-text-small ux-opacity-5">{{ $t('station.trainCount', { count: showTrains.length }) }}</text>
 						<br>
 					</view>
 					<view class="station-results-grid">
@@ -192,17 +192,17 @@
 											<view class="ux-text-center ux-mr-small" style="min-width:80rpx">
 												<text class="ux-text">{{getArriveTime(item) || '--:--'}}</text>
 												<br>
-												<text class="ux-text-small ux-opacity-5">到达</text>
+												<text class="ux-text-small ux-opacity-5">{{ $t('station.arrival') }}</text>
 											</view>
 											<view class="ux-text-center ux-mr-small" style="min-width:80rpx">
 												<text class="ux-text">{{getDepartTime(item) || '--:--'}}</text>
 												<br>
-												<text class="ux-text-small ux-opacity-5">出发</text>
+												<text class="ux-text-small ux-opacity-5">{{ $t('station.departure') }}</text>
 											</view>
 											<view class="ux-text-center">
-												<text class="ux-text">{{getStopTime(item) || '-'}}</text>
+												<text class="ux-text">{{ formatDwell(getStopTime(item)) }}</text>
 												<br>
-												<text class="ux-text-small ux-opacity-5">停车</text>
+												<text class="ux-text-small ux-opacity-5">{{ $t('station.dwell') }}</text>
 											</view>
 										</view>
 									</view>
@@ -214,16 +214,16 @@
 					</view>
 				</view>
 				<view v-if="trains.length==0 && !listSkeleton">
-					<view class="ux-padding ux-text-center">本站不办理客运业务或无列车停靠</view>
+					<view class="ux-padding ux-text-center">{{ $t('station.noPassengerService') }}</view>
 				</view>
 				<br>
 				<view class="ux-flex ux-row ux-justify-content-center">
-					<text class="ux-text-small ux-opacity-4">—— 数据来源: RailGo.Parser ——</text>
+					<text class="ux-text-small ux-opacity-4">{{ $t('station.dataSource') }}</text>
 				</view>
 			</view>
             <view class="ux-text-center ux-padding-small ux-mb ux-h6"  v-if="topTabList[selectIndex] && topTabList[selectIndex].name === '大屏'"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598; margin-top: 20rpx">
-				<text class="ux-bold">信息仅供参考 请以车站现场公告为准</text>
+				<text class="ux-bold">{{ $t('station.boardDisclaimer') }}</text>
 			</view>
 			
 			<!-- 大屏类型选择按钮 -->
@@ -233,20 +233,20 @@
 					size="mini"
 					:type="bigScreenKind === 'departure' ? 'primary' : 'default'"
 					@click="switchBigScreenKind('departure')">
-					出发
+					{{ $t('station.departure') }}
 				</button>
 				<button 
 					class="ux-flex1 ux-mr-small ux-ml-small" 
 					size="mini"
 					:type="bigScreenKind === 'arrival' ? 'primary' : 'default'"
 					@click="switchBigScreenKind('arrival')">
-					到达
+					{{ $t('station.arrival') }}
 				</button>
 				<!-- #ifndef APP-HARMONY -->
 				<button class="ux-flex1 ux-ml-small" size="mini" type="default"
 					hover-class="bs-rotate-btn-hover" @click="openBigScreen">
 					<view class="ux-flex ux-align-items-center ux-justify-content-center">
-						<text class="icon">&#xe1c1;</text>&nbsp;横屏
+						<text class="icon">&#xe1c1;</text>&nbsp;{{ $t('station.landscape') }}
 					</view>
 				</button>
 				<!-- #endif -->
@@ -262,15 +262,15 @@
 						<skeleton v-for="c in 7" :key="c" flex w="0" h="24rpx" radius="6rpx" mr="10rpx" tone="on-dark" />
 					</view>
 				</view>
-				<uni-table v-else :loading="bigScreenLoading" emptyText="暂无数据" class="dark-table">
+				<uni-table v-else :loading="bigScreenLoading" :emptyText="$t('station.noData')" class="dark-table">
 					<uni-tr>
-						<uni-th align="center">车次</uni-th>
-						<uni-th align="center">状态</uni-th>
-						<uni-th align="center">始发站</uni-th>
-						<uni-th align="center">终到站</uni-th>
-						<uni-th align="center">时间</uni-th>
-						<uni-th align="center">站台</uni-th>
-						<uni-th align="center">{{ bigScreenKind === 'arrival' ? '出站口' : '检票口' }}</uni-th>
+						<uni-th align="center">{{ $t('station.trainNumber') }}</uni-th>
+						<uni-th align="center">{{ $t('station.status') }}</uni-th>
+						<uni-th align="center">{{ $t('station.origin') }}</uni-th>
+						<uni-th align="center">{{ $t('station.destination') }}</uni-th>
+						<uni-th align="center">{{ $t('station.time') }}</uni-th>
+						<uni-th align="center">{{ $t('station.platform') }}</uni-th>
+						<uni-th align="center">{{ bigScreenKind === 'arrival' ? $t('station.exit') : $t('station.gate') }}</uni-th>
 					</uni-tr>
 					<uni-tr v-for="(item, index) in displayedBigScreenData" :key="item.key"> 
 						<uni-td align="center"><view class="bs-table-cell"><overflow-marquee :text="item.trainNum" /></view></uni-td>
@@ -289,15 +289,15 @@
 				</uni-table>
 				
 				<view v-if="bigScreenData.length > 0 && currentDisplayIndex < bigScreenData.length && !bigScreenLoading" class="ux-padding-small ux-text-center">
-					<text style="color: white; opacity: 0.8;">下拉加载更多...（已加载 {{currentDisplayIndex}}/{{bigScreenData.length}}）</text>
+					<text style="color: white; opacity: 0.8;">{{ $t('station.boardLoadMore', { current: currentDisplayIndex, total: bigScreenData.length }) }}</text>
 				</view>
 				
 				<view v-if="bigScreenData.length > 0 && currentDisplayIndex >= bigScreenData.length && !bigScreenLoading" class="ux-padding-small ux-text-center">
-					<text style="color: white; opacity: 0.8;">已全部加载 {{bigScreenData.length}} 条</text>
+					<text style="color: white; opacity: 0.8;">{{ $t('station.boardLoadedAll', { count: bigScreenData.length }) }}</text>
 				</view>
 				
 				<view v-if="bigScreenData.length==0 && !bigScreenLoading" class="ux-padding ux-text-center">
-					<text style="color: white; opacity: 0.6;">本站暂无大屏数据</text>
+					<text style="color: white; opacity: 0.6;">{{ $t('station.noBoardData') }}</text>
 				</view>
 
 			</view>
@@ -310,21 +310,21 @@
 	<uni-popup ref="menu_sort" border-radius="10rpx 10rpx 0 0">
 		<view class="popup-content">
 			<view class="ux-bg-white ux-padding ux-border-radius" style="width:70vw;">
-				<text class="ux-h4">车次排序</text>
+				<text class="ux-h4">{{ $t('station.trainSort') }}</text>
 				<br>
 				<radio-group class="ux-mt-small" @change="radioSortChange">
 					<radio color="#114598" value="departure" class="ux-mr ux-mt-small"
 						:checked="sortState=='departure'">
-						<text class="ux-text-small">按发车时间</text>
+						<text class="ux-text-small">{{ $t('station.sortDeparture') }}</text>
 					</radio>
 					<br>
 					<radio color="#114598" value="arrival" class="ux-mr ux-mt-small"
 						:checked="sortState=='arrival'">
-						<text class="ux-text-small">按到达时间</text>
+						<text class="ux-text-small">{{ $t('station.sortArrival') }}</text>
 					</radio>
 					<br>
 					<radio color="#114598" value="stop" class="ux-mr ux-mt-small" :checked="sortState=='stop'">
-						<text class="ux-text-small">按停车时长</text>
+						<text class="ux-text-small">{{ $t('station.sortDwell') }}</text>
 					</radio>
 				</radio-group>
 			</view>
@@ -333,68 +333,68 @@
 	<uni-popup ref="menu_filter" border-radius="10rpx 10rpx 0 0">
 		<view class="popup-content">
 			<view class="ux-bg-white ux-padding ux-border-radius" style="width:70vw;">
-				<text class="ux-h4">车种筛选</text>
+				<text class="ux-h4">{{ $t('station.kindFilter') }}</text>
 				<br>
 				<checkbox-group class="ux-mt-small" @change="radioFilterChange">
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="G" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('G')">
-							<text class="ux-text-small">高速</text>
+							<text class="ux-text-small">{{ $t('station.kindHighSpeed') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="D" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('D')">
-							<text class="ux-text-small">动车</text>
+							<text class="ux-text-small">{{ $t('station.kindEmu') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="C" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('C')">
-							<text class="ux-text-small">城际</text>
+							<text class="ux-text-small">{{ $t('station.kindIntercity') }}</text>
 						</checkbox>
 					</view>
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="Z" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('Z')">
-							<text class="ux-text-small">直达</text>
+							<text class="ux-text-small">{{ $t('station.kindDirect') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="T" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('T')">
-							<text class="ux-text-small">特快</text>
+							<text class="ux-text-small">{{ $t('station.kindExpress') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="K" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('K')">
-							<text class="ux-text-small">快速</text>
+							<text class="ux-text-small">{{ $t('station.kindFast') }}</text>
 						</checkbox>
 					</view>
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="12345678VN" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('12345678VN')">
-							<text class="ux-text-small">普客</text>
+							<text class="ux-text-small">{{ $t('station.kindOrdinary') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="S" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('S')">
-							<text class="ux-text-small">市域</text>
+							<text class="ux-text-small">{{ $t('station.kindRegional') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="LY" class="ux-mr ux-mt-small"
 							:checked="filterTypeState.includes('LY')">
-							<text class="ux-text-small">其他</text>
+							<text class="ux-text-small">{{ $t('station.kindOther') }}</text>
 						</checkbox>
 					</view>
 				</checkbox-group>
 				<uv-divider></uv-divider>
-				<text class="ux-h4">到发筛选</text>
+				<text class="ux-h4">{{ $t('station.serviceFilter') }}</text>
 				<br>
 				<checkbox-group class="ux-mt-small" @change="radioSourceChange">
 					<view class="ux-flex ux-space-between">
 						<checkbox color="#114598" value="P" class="ux-mr ux-mt-small"
 							:checked="filterSourceState.includes('P')">
-							<text class="ux-text-small">过路</text>
+							<text class="ux-text-small">{{ $t('station.throughService') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="D" class="ux-mr ux-mt-small"
 							:checked="filterSourceState.includes('D')">
-							<text class="ux-text-small">本站始发</text>
+							<text class="ux-text-small">{{ $t('station.startsHere') }}</text>
 						</checkbox>
 						<checkbox color="#114598" value="A" class="ux-mr ux-mt-small"
 							:checked="filterSourceState.includes('A')">
-							<text class="ux-text-small">本站终到</text>
+							<text class="ux-text-small">{{ $t('station.endsHere') }}</text>
 						</checkbox>
 					</view>
 				</checkbox-group>
@@ -419,8 +419,7 @@
 	import {uniGet, uniPost} from "../../scripts/req"; // 引入 uniPost 用于查询停台
 	import {
 		fetchStationBigScreen,
-		getBigScreenStatusColor,
-		formatBigScreenStatus as formatBigScreenStatusText
+		getBigScreenStatusColor
 	} from "@/scripts/bigscreen.js";
 
 	export default {
@@ -440,11 +439,13 @@
 					"商": "#B8860B",   // 商务座：黑金底白字
 					"便": "#0f766e"
 				},
+				badgeLabels: { 客: 'station.tagPassenger', 货: 'station.tagFreight', 高: 'station.tagHighSpeed', 行: 'station.tagLuggage', 运: 'station.tagOperations', 商: 'station.tagBusiness', 便: 'station.tagConvenience' },
+				stationLevelLabels: { 特等: 'station.levelSpecial', 一等: 'station.levelFirst', 二等: 'station.levelSecond', 三等: 'station.levelThird', 四等: 'station.levelFourth', 五等: 'station.levelFifth' },
 				// 默认只包含“车次”和“路线”，如果为客运站则在 fillInData 中添加“大屏”和“交通”
 				topTabList: [{
-					name: '车次',
+					name: '车次', labelKey: 'station.trainNumber',
 				}, {
-					name: '路线'
+					name: '路线', labelKey: 'station.routes'
 				}],
 				selectIndex: 0,
 				isWide: false,
@@ -479,6 +480,12 @@
 			}
 		},
 		computed: {
+			displayTopTabs() {
+				return this.topTabList.map(tab => ({ ...tab, name: this.$t(tab.labelKey) }));
+			},
+			displayWideTabs() {
+				return this.wideTabList.map(tab => ({ ...tab, name: this.$t(tab.labelKey) }));
+			},
 			activeTabName() {
 				return this.topTabList[this.selectIndex]?.name || '';
 			},
@@ -570,7 +577,7 @@
 						const result = resp.data;
 						if (result.error) {
 							uni.showToast({
-								title: '车站不存在'
+								title: this.$t('station.stationNotFound')
 							});
 							const c = uni.getStorageSync("search");
 							uni.setStorage({
@@ -589,11 +596,11 @@
 						success = true;
 					} catch (error) {
 						uni.showToast({
-							title: '加载失败'
+							title: this.$t('station.loadFailed')
 						});
 						console.error("车站数据加载失败", error);
 						// #ifdef APP-PLUS
-						plus.nativeUI.alert("调试错误：" + error);
+						plus.nativeUI.alert(this.$t('station.debugError', { error: String(error) }));
 						// #endif
 					}
 				} else { // 本地模式
@@ -644,17 +651,17 @@
 					const isPassengerStation = Array.isArray(this.data.type) && this.data.type.includes("客");
                     // IMPORTANT: Reset topTabList to default before potentially adding '大屏' and '交通'
                     // this.topTabList = [{ name: '车次' }, { name: '路线' }];
-                    this.topTabList = [{ name: '车次' }];
+                    this.topTabList = [{ name: '车次', labelKey: 'station.trainNumber' }];
 					if (isPassengerStation) {
 						// 2. 如果是客运站，添加"大屏"tab到索引1（"车次"和"路线"之间）
-						this.topTabList.splice(1, 0, { name: '大屏' });
+						this.topTabList.splice(1, 0, { name: '大屏', labelKey: 'station.board' });
 						// 3. 获取任意一个列车作为参数用于交通数据API
 						const trainForTraffic = this.trains.length > 0 ? this.trains[0].number : '';
 						// 仅在非仅离线模式下添加交通tab（因为交通数据需要网络请求12306 API）
 						// 当ol不为true时（即非仅离线模式）显示交通选项卡
 						if (trainForTraffic && uni.getStorageSync("ol") !== true) {
 							// 添加"交通"tab到索引2（"大屏"之后）
-							this.topTabList.splice(2, 0, { name: '交通' });
+							this.topTabList.splice(2, 0, { name: '交通', labelKey: 'station.traffic' });
 						}
 						// 4. 异步获取大屏数据（用骨架屏占位，不再弹 loading 遮罩）
 						this.bigScreenSkeleton = true;
@@ -890,7 +897,12 @@
 			
 			// --- 格式化大屏状态文本（结合延迟信息） ---
 			formatBigScreenStatus(status, statusCode, timeDelay) {
-				return formatBigScreenStatusText(this.bigScreenKind, status, statusCode, timeDelay);
+				if (!status) return '-';
+				const minutes = Number(timeDelay);
+				if (minutes > 0 && statusCode === 'DELAY') return this.$t('station.boardDelayedMinutes', { minutes });
+				if (minutes > 0 && statusCode === 'EARLY') return this.$t('station.boardEarlyMinutes', { minutes });
+				const key = 'station.boardStatus.' + statusCode;
+				return this.$te(key) ? this.$t(key) : status;
 			},
 			// -------------------------------
 			// --- 获取交通数据的方法 ---
@@ -929,7 +941,7 @@
 					console.error("交通数据加载失败", error);
 					this.trafficData = false;
 					uni.showToast({
-						title: '交通信息加载失败',
+						title: this.$t('station.trafficLoadFailed'),
 						icon: 'none'
 					});
 				}
@@ -1072,6 +1084,11 @@ let typeMatch = false;
 			        return stop ? stop.depart : '--:--';
 			    }
 			    return '--:--';
+			},
+			
+			formatDwell(value) {
+				const match = String(value ?? '').trim().match(/^(d+)s*(?:MIN|分(?:钟)?)?$/i);
+				return match ? this.$t('station.durationMinutes', { minutes: match[1] }) : value || '-';
 			},
 			
 			getStopTime(item) {

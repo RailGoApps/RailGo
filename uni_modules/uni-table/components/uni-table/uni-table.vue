@@ -4,7 +4,7 @@
 		<table class="uni-table" border="0" cellpadding="0" cellspacing="0" :class="{ 'table--stripe': stripe }" :style="{ 'min-width': minWidth + 'px' }">
 			<slot></slot>
 			<tr v-if="noData" class="uni-table-loading">
-				<td class="uni-table-text" :class="{ 'empty-border': border }">{{ emptyText }}</td>
+				<td class="uni-table-text" :class="{ 'empty-border': border }">{{ emptyText ?? $t('common.noData') }}</td>
 			</tr>
 			<view v-if="loading" class="uni-table-mask" :class="{ 'empty-border': border }"><div class="uni-table--loader"></div></view>
 		</table>
@@ -13,7 +13,7 @@
 		<view class="uni-table" :style="{ 'min-width': minWidth + 'px' }" :class="{ 'table--stripe': stripe }">
 			<slot></slot>
 			<view v-if="noData" class="uni-table-loading">
-				<view class="uni-table-text" :class="{ 'empty-border': border }">{{ emptyText }}</view>
+				<view class="uni-table-text" :class="{ 'empty-border': border }">{{ emptyText ?? $t('common.noData') }}</view>
 			</view>
 			<view v-if="loading" class="uni-table-mask" :class="{ 'empty-border': border }"><div class="uni-table--loader"></div></view>
 		</view>
@@ -69,7 +69,7 @@ export default {
 		// 没有更多数据
 		emptyText: {
 			type: String,
-			default: '没有更多数据'
+			default: null
 		},
 		loading: {
 			type: Boolean,

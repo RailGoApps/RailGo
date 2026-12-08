@@ -16,12 +16,12 @@
 					</movable-view>
 				</movable-area>
 				<view class="rd-foot">
-					<text class="rd-hint-text">拖动查看，双指缩放</text>
+					<text class="rd-hint-text">{{ $t('train.diagramGesture') }}</text>
 					<button class="ux-color-white ux-bg-primary rd-save" size="mini" :disabled="exporting"
 						@click="exportImage">
 						<view class="rd-save-inner">
 							<text class="icon rd-save-icon">&#xe2c4;</text>
-							<text class="rd-save-text">{{ exporting ? '保存中' : '保存图片' }}</text>
+							<text class="rd-save-text">{{ exporting ? $t('train.savingImage') : $t('train.saveImage') }}</text>
 						</view>
 					</button>
 				</view>
@@ -79,7 +79,7 @@
 
 			const keyword = options.train ? String(options.train).split('/')[0].toUpperCase() : '';
 			if (!/^[A-Z0-9]{1,8}$/.test(keyword)) {
-				this.error = '车次参数有误';
+				this.error = this.$t('train.invalidTrain');
 				return;
 			}
 			this.train = keyword;
@@ -110,11 +110,11 @@
 				};
 			},
 			async getData() {
-				showLoader('正在汇总 ' + this.train + ' 的交路数据...');
+				showLoader(this.$t('train.gatheringWorkings', { train: this.train }));
 				try {
 					const main = await this.loadTrain(this.train);
 					if (!main.timetable || main.timetable.length < 2) {
-						throw new Error('未获取到 ' + this.train + ' 的时刻表');
+						throw new Error(this.$t('train.noTimetableForTrain', { train: this.train }));
 					}
 
 					const items = (main.diagram || []).filter(item => item && (item.train_num || item.number));
@@ -146,7 +146,7 @@
 
 					const template = buildRouteTemplate(trips);
 					if (template.train_sequence.length === 0 || template.station_positions.length < 2) {
-						throw new Error('暂无可绘制的交路时刻数据');
+						throw new Error(this.$t('train.noDiagramTimes'));
 					}
 
 					this.tripCount = template.train_sequence.length;
@@ -154,7 +154,7 @@
 					this.drawTemplate(template);
 				} catch (e) {
 					console.error('交路图加载失败', e);
-					this.error = (e && e.message) ? e.message : '交路图加载失败';
+					this.error = (e && e.message) ? e.message : this.$t('train.diagramLoadFailed');
 				} finally {
 					hideLoader();
 				}
@@ -185,7 +185,7 @@
 					success: res => this.saveImage(res.tempFilePath),
 					fail: e => {
 						console.error('交路图导出失败', e);
-						uni.showToast({ title: '生成图片失败', icon: 'none' });
+						uni.showToast({ title: this.$t('train.imageExportFailed'), icon: 'none' });
 					},
 					complete: () => {
 						this.exporting = false;
@@ -200,21 +200,21 @@
 				}
 				uni.saveImageToPhotosAlbum({
 					filePath,
-					success: () => uni.showToast({ title: '已保存到相册', icon: 'none' }),
+					success: () => uni.showToast({ title: this.$t('train.savedToAlbum'), icon: 'none' }),
 					fail: e => {
 						console.error('交路图保存失败', e);
-						uni.showToast({ title: '保存到相册失败', icon: 'none' });
+						uni.showToast({ title: this.$t('train.saveToAlbumFailed'), icon: 'none' });
 					}
 				});
 			},
 			downloadInBrowser(href) {
 				const link = document.createElement('a');
 				link.href = href;
-				link.download = this.train + ' 交路图.png';
+				link.download = `${this.train} ${this.$t('train.workingDiagram')}.png`;
 				document.body.appendChild(link);
 				link.click();
 				document.body.removeChild(link);
-				uni.showToast({ title: '已开始下载', icon: 'none' });
+				uni.showToast({ title: this.$t('train.downloadStarted'), icon: 'none' });
 			},
 			// 网络模式取 V1 时刻表与交路，本地模式读 SQLite
 			async loadTrain(code) {
@@ -234,7 +234,7 @@
 				const res = await uniGet(trainBase + `/api/train/query?train=${encodeURIComponent(code)}`);
 				const data = res && res.data;
 				if (!data || data.error) {
-					throw new Error('未获取到 ' + code + ' 的交路数据');
+					throw new Error(this.$t('train.noWorkingsForTrain', { train: code }));
 				}
 				return {
 					timetable: data.timetable || [],
@@ -253,15 +253,15 @@
 				const now = new Date();
 				const month = String(now.getMonth() + 1).padStart(2, '0');
 				const day = String(now.getDate()).padStart(2, '0');
-				return `${now.getFullYear()}年${month}月${day}日`;
+				return this.$t('train.diagramDate', { year: now.getFullYear(), month, day });
 			},
 			buildCaption() {
 				if (uni.getStorageSync('mode') !== 'network') {
 					const version = uni.getStorageSync('offlineDataVersionText')
-						|| uni.getStorageSync('offlineDataVersion') || '未知';
-					return `基于${version}版本数据库生成，交路图仅供参考`;
+						|| uni.getStorageSync('offlineDataVersion') || this.$t('train.unknown');
+					return this.$t('train.diagramDatabaseCaption', { version });
 				}
-				return `${this.formatGenDate()}生成，交路图仅供参考`;
+				return this.$t('train.diagramDateCaption', { date: this.formatGenDate() });
 			}
 		}
 	}

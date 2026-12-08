@@ -9,7 +9,7 @@
 						<image class="rl-img" src="/static/index-logo.svg" mode="scaleToFill" />
 					</view>
 				</view>
-				<text class="rl-text">{{ title }}</text>
+				<text class="rl-text">{{ title || $t('common.loading') }}</text>
 			</view>
 		</view>
 	</view>
@@ -27,7 +27,7 @@
 		data() {
 			return {
 				visible: false,
-				title: '加载中',
+				title: '',
 				style: uni.getStorageSync('loaderStyle') || 'zn'
 			}
 		},

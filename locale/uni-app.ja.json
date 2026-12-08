@@ -1,0 +1,30 @@
+{
+  "common": {
+    "uni.app.quit": "もう一度戻るボタンを押すと終了します",
+    "uni.async.error": "サーバー接続がタイムアウトしました。後でもう一度お試しください。",
+    "uni.showActionSheet.cancel": "キャンセル",
+    "uni.showModal.cancel": "キャンセル",
+    "uni.showModal.confirm": "OK",
+    "uni.chooseImage.cancel": "キャンセル",
+    "uni.chooseImage.sourceType.album": "アルバムから選択",
+    "uni.chooseImage.sourceType.camera": "写真を撮る",
+    "uni.chooseVideo.cancel": "キャンセル",
+    "uni.chooseVideo.sourceType.album": "アルバムから選択",
+    "uni.chooseVideo.sourceType.camera": "動画を撮影",
+    "uni.previewImage.cancel": "キャンセル",
+    "uni.previewImage.button.save": "画像を保存",
+    "uni.previewImage.save.success": "画像を保存しました",
+    "uni.previewImage.save.fail": "画像を保存できませんでした",
+    "uni.setClipboardData.success": "コピーしました",
+    "uni.scanCode.title": "スキャン",
+    "uni.scanCode.album": "アルバム",
+    "uni.scanCode.fail": "認識できませんでした",
+    "uni.scanCode.flash.on": "ライトをオン",
+    "uni.scanCode.flash.off": "ライトをオフ",
+    "uni.picker.done": "完了",
+    "uni.picker.cancel": "キャンセル",
+    "uni.video.danmuPlaceholder": "コメントを入力"
+  },
+  "ios": {},
+  "android": {}
+}

@@ -3,17 +3,17 @@
 		<!-- headers begin -->
 		<back-header></back-header>
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">列车图鉴</text>
+			<text class="ux-h2">{{ $t('gallery.title') }}</text>
 		</view>
 		<!-- headers end -->
 		<view class="ux-padding ux-bg-grey5">
-			<text class="ux-h6">关键词</text>
+			<text class="ux-h6">{{ $t('gallery.keyword') }}</text>
 			<view class="ux-bg-white ux-border-radius-small">
-				<input type="text" class="ux-form-input ux-padding-small" placeholder="CR400BF"
+				<input type="text" class="ux-form-input ux-padding-small" :placeholder="$t('gallery.placeholder')"
 					@input="inputData" />
 			</view>
 			<button type="primary" style="background-color:#114598;color:#ffffff;margin-top: 20rpx;" hover-class="ux-tap"
-				@click="jumpToResult()">搜索</button>
+				@click="jumpToResult()">{{ $t('gallery.search') }}</button>
 			<br>
 			<!-- <view class="ux-padding-small ux-mb ux-h6 ux-text-center"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
@@ -21,7 +21,7 @@
 			</view>
 			<br> -->
 			<view class="ux-flex ux-row ux-justify-content-center">
-				<text class="ux-text-small ux-opacity-4">—— 图库合作方: CT Photos ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('gallery.partner') }}</text>
 			</view>
 		</view>
 	</view>
@@ -47,7 +47,7 @@
 				if (this.keyword == "") {
 					uni.showToast({
 						icon: "none",
-						title: "不允许输入空值"
+						title: this.$t('gallery.emptyKeyword')
 					});
 					return;
 				}
@@ -56,7 +56,7 @@
 					uni.setStorageSync('cr200jUnlock', true);
 					uni.showToast({
 						icon: "none",
-						title: "解锁立及甬图标！",
+						title: this.$t('gallery.iconUnlocked'),
 						duration: 3000
 					});
 				}

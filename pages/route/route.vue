@@ -3,13 +3,13 @@
 		<back-header></back-header>
 
 		<view class="ux-pl ux-pr ux-pt" style="padding-top: 0px;">
-			<text class="ux-h2">行程</text>
+			<text class="ux-h2">{{ $t('route.title') }}</text>
 		</view>
 		
 		<view class="ux-pl ux-pr" style="margin-top: 15rpx;">
 			<view v-if="routes && routes.length > 0">
 				<!-- 显示记录总数 -->
-				<text class="ux-opacity-5" style="font-size: 20rpx;">共有 {{ routes.length }} 趟行程记录</text>
+				<text class="ux-opacity-5" style="font-size: 20rpx;">{{ $t('route.recordCount', { count: routes.length }, routes.length) }}</text>
 				<view style="margin-top: 20rpx;"></view> 
 				<view v-for="(route, index) in routes" :key="index" 
 					class="ux-bg-white ux-border-radius ux-mb-small ux-flex"
@@ -58,13 +58,13 @@
 				</view>
 			</view>
 			<view v-else class="ux-text-center ux-mt-large">
-				<text class="ux-color-grey2">暂无行程记录，可在车次查询页面添加哦</text>
+				<text class="ux-color-grey2">{{ $t('route.empty') }}</text>
 			</view>
 		</view>
 		
 		<!-- 底部提示 -->
 		<view style="padding: 30rpx; text-align: center; margin-top: 20rpx;">
-			<text class="ux-color-grey2" style="font-size: 22rpx;">长按可删除数据<br>如果想要更好的记录体验，欢迎使用我们的伙伴产品 RailLog</text>
+			<text class="ux-color-grey2" style="font-size: 22rpx;">{{ $t('route.deleteHint') }}<br>{{ $t('route.railLogHint') }}</text>
 		</view>
 	</view>
 </template>
@@ -174,11 +174,14 @@ export default {
 		// 确认删除行程
 		confirmDeleteRoute(route, index) {
 			uni.showModal({
-				title: '确认删除',
-				content: `确定要删除 ${route.fromStation || route.from} 到 ${route.toStation || route.to} 的行程记录吗？`,
-				confirmText: '删除',
+				title: this.$t('route.deleteTitle'),
+				content: this.$t('route.deleteMessage', {
+					from: route.fromStation || route.from,
+					to: route.toStation || route.to
+				}),
+				confirmText: this.$t('route.delete'),
 				confirmColor: '#ff0000',
-				cancelText: '取消',
+				cancelText: this.$t('common.cancel'),
 				success: (res) => {
 					if (res.confirm) {
 						this.deleteRoute(index);
@@ -200,7 +203,7 @@ export default {
 			// #endif
 			
 			uni.showToast({
-				title: '删除成功',
+				title: this.$t('route.deleted'),
 				icon: 'success',
 				duration: 1500
 			});

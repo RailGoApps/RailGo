@@ -20,7 +20,7 @@
 					@click="switchFilter(opt.key)"
 				>
 					<text class="ux-text-small" :class="currentFilter === opt.key ? 'ux-color-white' : 'ux-color-grey2'">
-						{{ filterLabel(opt.key) }}（{{ opt.count }}）
+						{{ $t('gallery.filterCount', { label: filterLabel(opt.key), count: opt.count }) }}
 					</text>
 				</view>
 			</view>
@@ -28,15 +28,15 @@
 
 		<!-- 无结果 -->
 		<view v-if="!loading && photoList.length === 0 && !loadError" class="ux-text-center ux-padding ux-mt">
-			<text class="ux-h6 ux-color-grey2">暂无照片</text>
+			<text class="ux-h6 ux-color-grey2">{{ $t('gallery.noPhotos') }}</text>
 		</view>
 
 		<!-- 错误提示 -->
 		<view v-if="loadError" class="ux-pl ux-pr">
 			<view class="ux-bg-white ux-border-radius-large ux-padding ux-text-center ux-mt">
-				<text class="ux-text-small" style="color: #e74c3c;">加载失败，请检查网络后重试</text>
+				<text class="ux-text-small" style="color: #e74c3c;">{{ $t('gallery.loadFailed') }}</text>
 				<view class="ux-mt-small">
-					<text class="ux-text-small" style="color: #114598; text-decoration: underline;" @click="resetAndFetch">点击重试</text>
+					<text class="ux-text-small" style="color: #114598; text-decoration: underline;" @click="resetAndFetch">{{ $t('gallery.retry') }}</text>
 				</view>
 			</view>
 		</view>
@@ -76,12 +76,12 @@
 
 			<!-- 加载更多提示 -->
 			<view v-if="loadingMore" class="ux-text-center ux-padding ux-mt-small">
-				<text class="ux-color-grey2">加载更多...</text>
+				<text class="ux-color-grey2">{{ $t('gallery.loadingMore') }}</text>
 			</view>
 
 			<!-- 已全部加载 -->
 			<view v-if="!hasMore && photoList.length > 0 && !loadingMore" class="ux-text-center ux-padding ux-mt-small">
-				<text class="ux-color-grey2 ux-text-small">—— 已经到底了 ——</text>
+				<text class="ux-color-grey2 ux-text-small">{{ $t('gallery.endOfPhotos') }}</text>
 			</view>
 		</view>
 
@@ -115,10 +115,10 @@
 
 	const API_BASE = 'https://train.idcmoss.cn/api';
 
-	const FILTER_LABELS = {
-		all: '全部',
-		interior: '车厢内部',
-		exterior: '车厢外部'
+	const FILTER_LABEL_KEYS = {
+		all: 'gallery.filterAll',
+		interior: 'gallery.filterInterior',
+		exterior: 'gallery.filterExterior'
 	};
 
 	export default {
@@ -129,7 +129,7 @@
 		watch: {
 			loading(val) {
 				if (val) {
-					showLoader('加载中...');
+					showLoader(this.$t('gallery.loading'));
 				} else {
 					hideLoader();
 				}
@@ -184,7 +184,9 @@
 				uni.navigateBack();
 			},
 			filterLabel(key) {
-				return FILTER_LABELS[key] || key;
+				return Object.prototype.hasOwnProperty.call(FILTER_LABEL_KEYS, key)
+					? this.$t(FILTER_LABEL_KEYS[key])
+					: key;
 			},
 			async switchFilter(key) {
 				if (this.currentFilter === key) return;

@@ -6,14 +6,14 @@
 			<text class="ux-h2" style="display: block; margin-top: 10rpx;">{{keyword}}</text>
 			<view class="ux-mt-small">
 				<text class="custom-badge">
-					{{ isQueryTypeRun ? '运行记录' : '配属信息' }}
+					{{ isQueryTypeRun ? $t('emu.runHistory') : $t('emu.allocation') }}
 				</text>
 			</view>
 		</view>
 		
 		<view class="ux-pl ux-pr ux-pb">
 			<view class="ux-text-center ux-padding-small ux-mb ux-h6 info-bar" style="margin-bottom: 35rpx;">
-				<text class="ux-bold">信息仅供参考 请以铁路运营企业实际运用为准</text>
+				<text class="ux-bold">{{ $t('emu.operationDisclaimer') }}</text>
 			</view>
 
 			<!-- 骨架屏：首屏检索期间占位 -->
@@ -35,21 +35,21 @@
 
 			<block v-if="!skeleton">
 			<block v-if="isQueryTypeRun">
-				<uni-table border="false" stripe="false" :loading="loading" class="custom-table-container" >
+				<uni-table border="false" stripe="false" :loading="loading" :empty-text="$t('emu.tableEmpty')" class="custom-table-container" >
 					<uni-tr v-for="(item,index) in displayData" :key="index" class="magic-card no-click">
 						<uni-td align="left" class="card-cell">
 							<view class="card-main">
 								<view class="card-header">
 									<text class="card-title">{{item.runDate}}</text>
-									<text v-if="item.coupling" class="coupling-tag">重联</text>
+									<text v-if="item.coupling" class="coupling-tag">{{ $t('emu.coupled') }}</text>
 								</view>
 								<view class="card-body">
 									<view class="info-row">
-										<text class="label">担当车次：</text>
+										<text class="label">{{ $t('emu.trainNumberLabel') }}</text>
 										<text class="value text-highlight">{{item.trainNum}}</text>
 									</view>
 									<view class="info-row" style="align-items: center;">
-										<text class="label">担当车组：</text>
+										<text class="label">{{ $t('emu.trainsetLabel') }}</text>
 										<view class="value emu-list">
 											<block v-for="(code, cIdx) in item.trainCode" :key="cIdx">
 												<view class="emu-code-click-block" hover-class="emu-code-active" @click="goToInfo(code)">
@@ -71,9 +71,9 @@
 			</block>
 
 			<block v-else>
-				<uni-section style="background-color:#eeeeee;margin-left:-1.2vh;margin-bottom: 20rpx;" type="line" :title="'共查到 ' + totalCount + ' 条记录，已加载 ' + displayData.length + ' 条'"></uni-section>
+				<uni-section style="background-color:#eeeeee;margin-left:-1.2vh;margin-bottom: 20rpx;" type="line" :title="$t('emu.recordCount', { total: totalCount, loaded: displayData.length })"></uni-section>
 				
-				<uni-table border="false" stripe="false" :loading="loading" class="custom-table-container">
+				<uni-table border="false" stripe="false" :loading="loading" :empty-text="$t('emu.tableEmpty')" class="custom-table-container">
 					<uni-tr v-for="(item,index) in displayData" :key="index" class="magic-card" hover-class="card-active" @click="goToInfo(item.id)">
 						<uni-td align="left" class="card-cell">
 							<view class="card-main">
@@ -83,11 +83,11 @@
 								</view>
 								<view class="card-body">
 									<view class="info-row">
-										<text class="label">局属：</text>
+										<text class="label">{{ $t('emu.bureauLabel') }}</text>
 										<text class="value">{{item.bureau}}</text>
 									</view>
 									<view class="info-row">
-										<text class="label">动车所：</text>
+										<text class="label">{{ $t('emu.depotLabel') }}</text>
 										<text class="value">{{item.depot}}</text>
 									</view>
 								</view>
@@ -100,18 +100,18 @@
 				</uni-table>
 				
 				<view v-if="hasMore" class="ux-text-center ux-padding">
-					<text class="ux-text-small ux-opacity-5">上拉加载更多...</text>
+					<text class="ux-text-small ux-opacity-5">{{ $t('emu.scrollForMore') }}</text>
 				</view>
 			</block>
 			</block>
 
 			<view v-if="displayData.length === 0 && !loading && !skeleton" class="ux-text-center ux-padding" style="margin-top: 60rpx;">
-				<text class="ux-opacity-6">—— 暂无相关数据 ——</text>
+				<text class="ux-opacity-6">{{ $t('emu.noResults') }}</text>
 			</view>
 			
 			<br>
 			<view class="ux-flex ux-row ux-justify-content-center" style="margin-top: 30rpx;">
-				<text class="ux-text-small ux-opacity-4">—— 数据来源: crh.lihugang.top & RailGo ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('emu.source') }}</text>
 			</view>
 		</view>
 	</view>
@@ -212,7 +212,7 @@ export default {
 				
 			} catch (error) {
 				console.error("接口聚合调取失败", error);
-				uni.showToast({ title: "加载失败", icon: "none" });
+				uni.showToast({ title: this.$t('emu.loadFailed'), icon: "none" });
 				if (this.displayData.length === 0) {
 					uni.redirectTo({ url: '/pages/404/404' });
 				}

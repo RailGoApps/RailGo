@@ -3,11 +3,11 @@
 		<back-header></back-header>
 
 		<view class="ux-pl ux-pr ux-pt" style="padding-top: 0px;">
-			<text class="ux-h2">车次查询</text>
+			<text class="ux-h2">{{ $t('train.queryTitle') }}</text>
 		</view>
 		<view class="ux-pl ux-pr ux-pb" :style="showKeyboard && selectIndex == 0 && isCustomKeyboardEnabled ? 'padding-bottom: 700rpx;' : ''">
 			<view class="ux-flex ux-justify-content-center">
-				<uv-tabs :list="topTabList" lineWidth="60" lineColor="#114598" :activeStyle="{
+				<uv-tabs :list="queryTabs" lineWidth="60" lineColor="#114598" :activeStyle="{
 						color: '#303133',
 						fontWeight: 'bold',
 						transform: 'scale(1.05)'
@@ -19,7 +19,7 @@
 			</view>
 			<view v-if="selectIndex==0">
 				<view class="ux-pt-small ux-bg-grey5">
-					<text class="ux-h6">车次</text>
+					<text class="ux-h6">{{ $t('train.trainNumber') }}</text>
 					<view style="position:relative;">
 						<view
 							class="ux-bg-white ux-border-radius-small ux-padding-small ux-flex ux-align-items-center ux-mt-small ux-mb-small"
@@ -30,7 +30,7 @@
 							<input 
 								type="text" 
 								class="ux-form-input" 
-								placeholder="车次号码" 
+								:placeholder="$t('train.trainNumberPlaceholder')" 
 								:style="{
 									width: '100%',
 									margin: '0 0',
@@ -64,7 +64,7 @@
 				<view class="ux-pt-small ux-bg-grey5">
 					<view class="ux-flex ux-space-around ux-align-items-center">
 						<view class="ux-mr-small" style="width:100%">
-							<text class="ux-h6">发站</text>
+							<text class="ux-h6">{{ $t('train.originShort') }}</text>
 							<navigator url="/pages/station/commonSelect?resultPlace=train_sts_fieldA">
 								<view
 									class="ux-bg-white ux-border-radius-small ux-padding-small ux-flex ux-align-items-center ux-mt-small ux-mb-small">
@@ -83,7 +83,7 @@
 							</view>
 						</view>
 						<view class="ux-pl-small" style="width:100%">
-							<text class="ux-h6">到站</text>
+							<text class="ux-h6">{{ $t('train.destinationShort') }}</text>
 							<navigator url="/pages/station/commonSelect?resultPlace=train_sts_fieldB">
 								<view
 									class="ux-bg-white ux-border-radius-small ux-padding-small ux-flex ux-align-items-center ux-mt-small ux-mb-small">
@@ -95,7 +95,7 @@
 					</view>
 			</view>
 			
-			<text class="ux-h6">日期</text>
+			<text class="ux-h6">{{ $t('train.date') }}</text>
 			<view class="ux-bg-white ux-border-radius-small ux-mb-small ux-mt-small">
 				<uni-datetime-picker type="date" v-model="today" start="2007-04-18" end="2099-01-01"
 					@change="inputDate" />
@@ -104,23 +104,23 @@
 			<view v-if="selectIndex==1 && isNetworkMode" class="ux-flex ux-align-items-center ux-mb-small">
 				<switch class="ux-pb-small" color="#114598" style="transform:scale(0.7);margin-left:-1vh;"
 					@change="vague" :checked="isVague"/>
-				<text class="va">查询同城车站</text>
+				<text class="va">{{ $t('train.sameCityStations') }}</text>
 			</view>
 			<br v-if="selectIndex==0">
 			<button type="primary" style="background-color:#114598;color:#ffffff;" hover-class="ux-tap"
-				@click="jumpToResult()">查询</button>
+				@click="jumpToResult()">{{ $t('train.search') }}</button>
 			<br>
 
 			<view class="ux-text-center ux-padding-small ux-mb ux-h6"
 				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598;">
-				<text class="ux-bold">信息仅供参考 请以铁路运营企业实际运用为准</text><br>
-				<text class="ux-bold">V2版本日期极其敏感，请注意选择正确开行日期</text>
+				<text class="ux-bold">{{ $t('train.operatorDisclaimer') }}</text><br>
+				<text class="ux-bold">{{ $t('train.dateSensitivity') }}</text>
 			</view>
 			<br>
 			<view v-if="trainHistory && trainHistory.length > 0" class="ux-mb-small">
 				<view class="ux-flex ux-space-between ux-align-items-center ux-mb-small">
-					<text class="ux-h6 ux-bold">历史记录</text>
-					<text class="ux-text-small ux-color-primary" style="color: #114598;" @click="clearHistory">清空</text>
+					<text class="ux-h6 ux-bold">{{ $t('train.history') }}</text>
+					<text class="ux-text-small ux-color-primary" style="color: #114598;" @click="clearHistory">{{ $t('train.clearHistory') }}</text>
 				</view>
 			
 				<view class="history-list">
@@ -136,13 +136,13 @@
 			</view>
 			<br>
 			<view class="ux-flex ux-row ux-justify-content-center">
-				<text class="ux-text-small ux-opacity-4">—— 数据来源: RailGo.Parser ——</text>
+				<text class="ux-text-small ux-opacity-4">{{ $t('train.dataSource') }}</text>
 			</view>
 		</view>
 		
 		<view class="train-keyboard" :class="{ 'train-keyboard-open': showKeyboard && selectIndex == 0 && isCustomKeyboardEnabled }" @click.stop>
 			<view class="keyboard-head">
-				<text class="switch-system" @click="toggleSystemKeyboard">切换系统键盘</text>
+				<text class="switch-system" @click="toggleSystemKeyboard">{{ $t('train.systemKeyboard') }}</text>
 			</view>
 
 			<view class="keyboard-body">
@@ -180,7 +180,7 @@
 					@touchcancel="deleteTouchEnd">
 					<view class="backspace-icon"></view>
 				</view>
-				<view hover-class="key-pressed" :hover-start-time="0" :hover-stay-time="100" class="key confirm-key" @click="hideTrainKeyboard"><text>确认</text></view>
+				<view hover-class="key-pressed" :hover-start-time="0" :hover-stay-time="100" class="key confirm-key" @click="hideTrainKeyboard"><text>{{ $t('train.confirm') }}</text></view>
 			</view>
 		</view>
 	</view>
@@ -213,9 +213,9 @@
 				"placeholderData": [],
 				"placeholderCollapsed": false,
 				"topTabList": [{
-					name: '车次',
+					name: '车次', labelKey: 'train.trainNumber',
 				}, {
-					name: '站站',
+					name: '站站', labelKey: 'train.betweenStations',
 				}],
 				"selectIndex": 0,
 				"stsSelectionA": "",
@@ -227,6 +227,11 @@
 				"trainHistory": [],
 				deleteTimer: null,
 				longPressThreshold: 500,
+			}
+		},
+		computed: {
+			queryTabs() {
+				return this.topTabList.map(tab => ({ ...tab, name: this.$t(tab.labelKey) }));
 			}
 		},
 		onShow() {
@@ -347,7 +352,7 @@
 					if (this.keyword == "" || this.date == "") {
 						uni.showToast({
 							icon: "none",
-							title: "不允许输入空值"
+							title: this.$t('train.emptyQuery')
 						});
 						return;
 					}
@@ -465,8 +470,10 @@
 			},
 			clearHistory: function() {
 				uni.showModal({
-					title: '确认清除',
-					content: '确定要清除所有历史记录吗？',
+					title: this.$t('train.clearHistoryTitle'),
+					content: this.$t('train.clearHistoryMessage'),
+					confirmText: this.$t('common.confirm'),
+					cancelText: this.$t('common.cancel'),
 					success: (res) => {
 						if (res.confirm) {
 							this.trainHistory = [];

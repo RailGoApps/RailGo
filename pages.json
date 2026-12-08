@@ -300,7 +300,7 @@
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
-		"navigationBarTitleText": "RailGo",
+		"navigationBarTitleText": "%app.name%",
 		"navigationBarBackgroundColor": "#114598",
 		"backgroundColor": "#F8F8F8",
 		"navigationStyle": "custom",

@@ -6,29 +6,29 @@
 		<view class="map-toolbar">
 			<view class="map-back" hover-class="ux-tap" @click="back"><text class="icon">&#xe5c4;</text></view>
 			<view class="map-search">
-				<input v-model="keyword" placeholder="搜索铁路线路" confirm-type="search" @focus="showLines = true" @input="showLines = true" />
-				<text class="map-list-toggle" @click="showLines = !showLines">{{ showLines ? '收起' : '线路' }}</text>
+				<input v-model="keyword" :placeholder="$t('map.search')" confirm-type="search" @focus="showLines = true" @input="showLines = true" />
+				<text class="map-list-toggle" @click="showLines = !showLines">{{ showLines ? $t('map.collapse') : $t('map.lines') }}</text>
 			</view>
 		</view>
 		<view v-if="showLines" class="map-lines">
-			<view class="map-list-title"><text>轨道地图</text><text class="map-muted">{{ filteredLines.length }} 条线路</text></view>
-			<view v-if="linesLoading" class="map-message">正在加载线路…</view>
-			<view v-else-if="linesError" class="map-message" @click="loadLines">{{ linesError }} · 点击重试</view>
+			<view class="map-list-title"><text>{{ $t('home.railMap') }}</text><text class="map-muted">{{ $t('map.lineCount', filteredLines.length) }}</text></view>
+			<view v-if="linesLoading" class="map-message">{{ $t('map.loadingLines') }}</view>
+			<view v-else-if="linesError" class="map-message" @click="loadLines">{{ $t('map.linesError') }} · {{ $t('map.retry') }}</view>
 			<scroll-view v-else scroll-y :show-scrollbar="false" class="map-line-scroll">
 				<view v-for="line in filteredLines" :key="line.routeName" class="map-line-row" hover-class="ux-tap" @click="selectLine(line)">
 					<text class="map-line-name">{{ line.routeName }}</text>
 					<text class="map-muted">{{ line.startStation }} — {{ line.endStation }} · {{ line.totalMileageKm }} km</text>
 				</view>
-				<view v-if="!filteredLines.length" class="map-message">未找到匹配线路</view>
+				<view v-if="!filteredLines.length" class="map-message">{{ $t('map.noLines') }}</view>
 			</scroll-view>
 		</view>
 		<view v-if="selectedLine && !showLines" class="map-detail">
-			<view class="map-detail-heading"><text class="map-line-name">{{ selectedLine.routeName }}</text><text class="map-action" @click="fitLine">定位全线</text></view>
+			<view class="map-detail-heading"><text class="map-line-name">{{ selectedLine.routeName }}</text><text class="map-action" @click="fitLine">{{ $t('map.fitLine') }}</text></view>
 			<text class="map-muted">{{ selectedLine.startStation }} — {{ selectedLine.endStation }} · {{ selectedLine.totalMileageKm }} km</text>
-			<view v-if="lineLoading" class="map-message">正在加载轨道与车站…</view>
-			<view v-else-if="lineError" class="map-message" @click="selectLine(selectedLine)">{{ lineError }} · 点击重试</view>
+			<view v-if="lineLoading" class="map-message">{{ $t('map.loadingTrack') }}</view>
+			<view v-else-if="lineError" class="map-message" @click="selectLine(selectedLine)">{{ $t('map.trackError') }} · {{ $t('map.retry') }}</view>
 			<view v-else>
-				<text class="map-track-note">{{ hasTrack ? '可滑动下方车站进行查找' : '站点连线示意，非实际轨道轨迹；可滑动下方车站进行查找' }}</text>
+				<text class="map-track-note">{{ hasTrack ? $t('map.stationHelp') : $t('map.schematicHelp') }}</text>
 				<scroll-view scroll-x :show-scrollbar="false" class="map-stations">
 					<view v-for="station in stations" :key="station.stationIndex" class="map-station" @click="focusStation(station)">
 						<text>{{ station.stationName }}</text><text class="map-muted">{{ station.mileageKm }} km</text>
@@ -51,9 +51,9 @@ export default {
 		return {
 			statusBarHeight: uni.getSystemInfoSync().statusBarHeight || 0,
 			mapKey: '416cfaff76398b8567f8b7e48a933651',
-			keyword: '', lines: [], linesLoading: false, linesError: '', showLines: true,
+			keyword: '', lines: [], linesLoading: false, linesError: false, showLines: true,
 			selectedLine: null, stations: [], segments: [], fitCoordinates: [],
-			lineLoading: false, lineError: '', hasTrack: false, mapReady: false, requestId: 0
+			lineLoading: false, lineError: false, hasTrack: false, mapReady: false, requestId: 0
 		};
 	},
 	computed: {
@@ -68,12 +68,12 @@ export default {
 		back() { uni.navigateBack(); },
 		async loadLines() {
 			this.linesLoading = true;
-			this.linesError = '';
+			this.linesError = false;
 			try {
 				const response = await uniGet(API_BASE + '/routeLines');
 				if (!response.data?.success || !Array.isArray(response.data.data?.routes)) throw new Error('线路加载失败');
 				this.lines = response.data.data.routes;
-			} catch (error) { this.linesError = '线路加载失败'; }
+			} catch (error) { this.linesError = true; }
 			finally { this.linesLoading = false; }
 		},
 		onMapReady() { this.mapReady = true; this.drawLine(); },
@@ -82,7 +82,7 @@ export default {
 			this.selectedLine = line;
 			this.showLines = false;
 			this.lineLoading = true;
-			this.lineError = '';
+			this.lineError = false;
 			this.stations = [];
 			this.segments = [];
 			this.fitCoordinates = [];
@@ -102,7 +102,7 @@ export default {
 				this.fitCoordinates = points;
 				this.segments = [{ points, style: { color: '#114598', width: 4, opacity: 0.9 } }];
 				this.drawLine();
-			} catch (error) { if (id === this.requestId) this.lineError = '线路地图加载失败'; }
+			} catch (error) { if (id === this.requestId) this.lineError = true; }
 			finally { if (id === this.requestId) this.lineLoading = false; }
 		},
 		drawLine() {

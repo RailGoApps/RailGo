@@ -17,22 +17,22 @@
 
 		<!-- 无结果 -->
 		<view v-if="!loading && searched && modelList.length === 0 && !loadError" class="ux-text-center ux-padding ux-mt">
-			<text class="ux-h6 ux-color-grey2">未找到相关车型</text>
+			<text class="ux-h6 ux-color-grey2">{{ $t('gallery.noModels') }}</text>
 		</view>
 
 		<!-- 错误提示 -->
 		<view v-if="loadError" class="ux-pl ux-pr">
 			<view class="ux-bg-white ux-border-radius-large ux-padding ux-text-center ux-mt">
-				<text class="ux-text-small" style="color: #e74c3c;">搜索失败，请检查网络后重试</text>
+				<text class="ux-text-small" style="color: #e74c3c;">{{ $t('gallery.searchFailed') }}</text>
 				<view class="ux-mt-small">
-					<text class="ux-text-small" style="color: #114598; text-decoration: underline;" @click="doSearch">点击重试</text>
+					<text class="ux-text-small" style="color: #114598; text-decoration: underline;" @click="doSearch">{{ $t('gallery.retry') }}</text>
 				</view>
 			</view>
 		</view>
 
 		<!-- 结果数 -->
 		<view v-if="!loading && searched && modelList.length > 0" class="ux-pl ux-pr ux-pb-small">
-			<text class="ux-text-small ux-color-grey2">共找到 {{ modelList.length }} 个车型</text>
+			<text class="ux-text-small ux-color-grey2">{{ $t('gallery.modelCount', { count: modelList.length }) }}</text>
 		</view>
 
 		<!-- 瀑布流结果 -->
@@ -50,14 +50,14 @@
 				<!-- #ifdef MP-WEIXIN -->
 				<view class="item" v-for="(item, index) in modelList" :key="index" slot="slot{{index}}">
 					<view class="item-title">{{ item.model_name }}</view>
-					<view class="item-desc">共 {{ item.total_photos }} 张照片</view>
+					<view class="item-desc">{{ $t('gallery.photoCount', { count: Number(item.total_photos) }) }}</view>
 				</view>
 				<!-- #endif -->
 				<!-- #ifndef MP-WEIXIN -->
 				<template v-slot:default="item">
 					<view class="item">
 						<view class="item-title" style="margin-left: 10rpx;">{{ item.model_name }}</view>
-						<view class="item-desc" style="margin-left: 10rpx;">共 {{ item.total_photos }} 张照片</view>
+						<view class="item-desc" style="margin-left: 10rpx;">{{ $t('gallery.photoCount', { count: Number(item.total_photos) }) }}</view>
 					</view>
 				</template>
 				<!-- #endif -->

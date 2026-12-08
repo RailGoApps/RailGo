@@ -3,12 +3,12 @@
 		<back-header></back-header>
 
 		<uni-popup ref="reset_oobe_dialog" type="dialog">
-			<uni-popup-dialog cancelText="取消" confirmText="确定" title="提示" :content="`您确定要销毁设置吗？这将重启程序并跳转到OOBE页面.`"
+			<uni-popup-dialog :cancelText="$t('common.cancel')" :confirmText="$t('common.confirm')" :title="$t('common.hint')" :content="$t('about.resetConfirm')"
 				@confirm="confirmResetOobe"></uni-popup-dialog>
 		</uni-popup>
 
 		<view class="ux-padding" style="padding-top: 0px;">
-			<text class="ux-h2">关于</text>
+			<text class="ux-h2">{{ $t('about.title') }}</text>
 		</view>
 		<view class="ux-padding">
 			<view class="ux-flex ux-space-around">
@@ -46,16 +46,29 @@
 			</view>
 
 			<view class="ux-bg-grey5">
-				<uni-section title="设置" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('about.settings')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<view class="ux-th ux-bg-white ux-border-radius-large ux-padding">
-					<text>优先查询模式</text>
+					<picker :range="languageOptions" range-key="label" :value="languageIndex" @change="changeLanguage">
+						<view class="ux-flex ux-space-between ux-align-items-center language-setting">
+							<view>
+								<text>{{ $t('language.title') }}</text><br>
+								<text class="ux-text-small ux-color-grey1">{{ $t('language.description') }}</text>
+							</view>
+							<view class="language-value">
+								<text>{{ languageOptions[languageIndex].label }}</text>
+								<text class="icon ux-color-grey1">&#xe5c8;</text>
+							</view>
+						</view>
+					</picker>
+					<uv-divider></uv-divider>
+					<text>{{ $t('about.queryMode') }}</text>
 					<view class="ux-flex ux-rows ux-wrap ux-space-between ux-mt-small">
 						<view class="ux-th ux-border-radius-large ux-padding ux-mr-small" style="flex:auto;width:1rpx;"
 							:style="modeDisplayOnline" @click="changeConfigBox({detail:{value:'ONLINE'}},'mode')">
-							<text class="ux-text">在线模式</text>
+							<text class="ux-text">{{ $t('about.online') }}</text>
 							<br>
-							<text class="ux-text-small ux-opacity-8">最新，无网络下不可用，数据可能缺失。</text>
+							<text class="ux-text-small ux-opacity-8">{{ $t('about.onlineDescription') }}</text>
 							<br><br>
 							<view class="ux-text-right">
 								<radio :checked="this.config.mode == 'ONLINE'" active-background-color="#114598"
@@ -66,9 +79,9 @@
 						<!-- #ifndef APP-HARMONY -->
 						<view class="ux-th ux-border-radius-large ux-padding ux-ml-small" style="flex:auto;width:1rpx;"
 							:style="modeDisplayLocal" @click="changeConfigBox({detail:{value:'LOCAL'}},'mode')">
-							<text class="ux-text">离线模式</text>
+							<text class="ux-text">{{ $t('about.offline') }}</text>
 							<br>
-							<text class="ux-text-small ux-opacity-8">最全，随时可以使用，更新较缓。</text>
+							<text class="ux-text-small ux-opacity-8">{{ $t('about.offlineDescription') }}</text>
 							<br><br>
 							<view class="ux-text-right ux-mr-small">
 								<radio :checked="this.config.mode == 'LOCAL'" active-background-color="#114598"
@@ -82,9 +95,9 @@
 					<view hover-class="ux-tap" @click="goIndividuation">
 						<view class="ux-flex ux-space-between ux-align-items-center">
 							<view>
-								<text>个性化</text>
+								<text>{{ $t('about.personalization') }}</text>
 								<br>
-								<text class="ux-text-small ux-color-grey1">主页风格、应用图标等外观设置。</text>
+								<text class="ux-text-small ux-color-grey1">{{ $t('about.personalizationDescription') }}</text>
 							</view>
 							<text class="icon ux-color-grey1">&#xe5c8;</text>
 						</view>
@@ -93,47 +106,47 @@
 					<view hover-class="ux-tap" @click="goSource">
 						<view class="ux-flex ux-space-between ux-align-items-center">
 							<view>
-								<text>服务源</text>
+								<text>{{ $t('about.source') }}</text>
 								<br>
-								<text class="ux-text-small ux-color-grey1">高级设置，正常情况下无须修改。</text>
+								<text class="ux-text-small ux-color-grey1">{{ $t('about.sourceDescription') }}</text>
 							</view>
 							<text class="icon ux-color-grey1">&#xe5c8;</text>
 						</view>
 					</view>
 				</view>
-				<uni-section title="相关信息" type="line" style="background-color: transparent;"
+				<uni-section :title="$t('about.information')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
 				<navigator url="/pages/about/eula" class="ux-th ux-bg-white ux-border-radius-large ux-padding">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-small">使用协议</text>
+						<text class="ux-text-small">{{ $t('about.terms') }}</text>
 						<text class="ux-text-small ux-color-grey1"><text class="icon">&#xe5c8;</text></text>
 					</view>
 				</navigator>
 				<navigator url="/pages/about/privacy"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-small">隐私政策</text>
+						<text class="ux-text-small">{{ $t('about.privacy') }}</text>
 						<text class="ux-text-small ux-color-grey1"><text class="icon">&#xe5c8;</text></text>
 					</view>
 				</navigator>
 				<navigator url="/pages/about/member"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-small">鸣谢</text>
+						<text class="ux-text-small">{{ $t('about.credits') }}</text>
 						<text class="ux-text-small ux-color-grey1"><text class="icon">&#xe5c8;</text></text>
 					</view>
 				</navigator>
 				<navigator url="/pages/about/friend"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-small">伙伴应用</text>
+						<text class="ux-text-small">{{ $t('about.friends') }}</text>
 						<text class="ux-text-small ux-color-grey1"><text class="icon">&#xe5c8;</text></text>
 					</view>
 				</navigator>
 				<navigator url="/pages/about/sponsor"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-left ux-text-small">赞助</text>
+						<text class="ux-text-left ux-text-small">{{ $t('about.sponsor') }}</text>
 						<text class="ux-text-right ux-text-small ux-color-grey1"><text
 								class="icon">&#xe5c8;</text></text>
 					</view>
@@ -141,7 +154,7 @@
 				<navigator url="/pages/about/UpdateInfo"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-left ux-text-small">更新日志</text>
+						<text class="ux-text-left ux-text-small">{{ $t('about.changelog') }}</text>
 						<text class="ux-text-right ux-text-small ux-color-grey1"><text
 								class="icon">&#xe5c8;</text></text>
 					</view>
@@ -150,7 +163,7 @@
 				<navigator url="/pages/update/db"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
-						<text class="ux-text-left ux-text-small">更新</text>
+						<text class="ux-text-left ux-text-small">{{ $t('about.update') }}</text>
 						<text class="ux-text-right ux-text-small ux-color-grey1"><text
 								class="icon">&#xe5c8;</text></text>
 					</view>
@@ -176,6 +189,7 @@
 </template>
 
 <script>
+	import { languages, getLanguagePreference, setLanguage } from '@/locale';
 	import {
 		uniGet
 	} from "@/scripts/req";
@@ -201,6 +215,7 @@
 		data() {
 			const appVer = readAppVersion();
 			return {
+				languagePreference: getLanguagePreference(),
 				appVersion: appVer.appVersion,
 				appVersionCode: appVer.appVersionCode,
 				count: 0,
@@ -217,6 +232,12 @@
 			};
 		},
 		computed: {
+			languageOptions() {
+				return languages.map(language => ({ ...language, label: language.value === 'auto' ? this.$t('language.system') : language.label }));
+			},
+			languageIndex() {
+				return this.languageOptions.findIndex(language => language.value === this.languagePreference);
+			},
 			logoSrc() {
 				return `/static/icons/rg-${this.nowIcon}.png`;
 			},
@@ -253,6 +274,11 @@
 			this.fetchSources();
 		},
 		methods: {
+			changeLanguage(event) {
+				const value = this.languageOptions[Number(event.detail.value)].value;
+				this.languagePreference = value;
+				setLanguage(value);
+			},
 			fetchSources: async function() {
 				try {
 					const resp = await uniGet('https://gateway.zenglingkun.cn/api/v2/service_endpoints');
@@ -324,6 +350,9 @@
 </script>
 
 <style>
+	.language-setting { min-height: 56px; gap: 16px; }
+	.language-setting > view:first-child { flex: 1; min-width: 0; }
+	.language-value { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 	/* 顶部应用卡片配色随模式动态过渡 */
 	.app-card-tab {
 		transition: background 0.8s ease;

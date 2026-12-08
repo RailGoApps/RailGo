@@ -23,7 +23,7 @@
 				</view>
 				<text class="rgnfc-tip" :class="phase === 'fail' ? 'rgnfc-tip-fail' : (phase === 'done' || phase === 'settling' ? 'rgnfc-tip-ok' : '')">{{ tipText }}</text>
 				<view v-if="phase === 'nfcOff'" class="rgnfc-btn" hover-class="rgnfc-btn-hover" @click="openNfcSettings">
-					<text class="rgnfc-btn-t">去开启</text>
+					<text class="rgnfc-btn-t">{{ $t('nfc.enable') }}</text>
 				</view>
 			</view>
 		</view>
@@ -64,12 +64,12 @@
 		},
 		computed: {
 			tipText() {
-				if (this.phase === 'scan') return '请靠近NFC Tag';
-				if (this.phase === 'writing') return '正在写入…';
-				if (this.phase === 'fail') return '写入失败，请重新靠近NFC Tag';
-				if (this.phase === 'done' || this.phase === 'settling') return '写入成功';
-				if (this.phase === 'nfcOff') return 'NFC 未开启，请开启后重试';
-				return '该设备不支持NFC';
+				if (this.phase === 'scan') return this.$t('nfc.scan');
+				if (this.phase === 'writing') return this.$t('nfc.writing');
+				if (this.phase === 'fail') return this.$t('nfc.failed');
+				if (this.phase === 'done' || this.phase === 'settling') return this.$t('nfc.done');
+				if (this.phase === 'nfcOff') return this.$t('nfc.disabled');
+				return this.$t('nfc.unsupported');
 			},
 			ringStyle() {
 				if (this.phase === 'done') {
@@ -304,7 +304,7 @@
 					const intent = new Intent('android.settings.NFC_SETTINGS');
 					plus.android.runtimeMainActivity().startActivity(intent);
 				} catch (e) {
-					uni.showToast({ title: '请手动到系统设置开启NFC', icon: 'none' });
+					uni.showToast({ title: this.$t('nfc.manualEnable'), icon: 'none' });
 				}
 				// #endif
 			},

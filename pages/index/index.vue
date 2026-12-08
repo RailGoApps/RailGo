@@ -5,17 +5,17 @@
 	<view v-if="showUpdatePopup" class="update-popup-overlay" @click="closeUpdatePopup">
 		<view class="update-popup-card" @click.stop>
 			<view class="update-popup-header">
-				<text class="update-popup-title">欢迎来到 RailGo 新版本</text>
+				<text class="update-popup-title">{{ $t('home.welcome') }}</text>
 			</view>
 			<view class="update-popup-version" v-if="updateVersion">
 				<text class="ux-text-small">Version {{ updateVersion }}</text>
 			</view>
 			<view class="update-popup-body">
-				<text class="ux-text-small ux-color-grey2">我们带来了新的功能和改进，快来看看吧！</text>
+				<text class="ux-text-small ux-color-grey2">{{ $t('home.updateDescription') }}</text>
 			</view>
-			<text class="ux-text-small ux-color-grey3">点击阴影区域可关闭此窗口</text>
+			<text class="ux-text-small ux-color-grey3">{{ $t('home.dismissUpdate') }}</text>
 			
-			<button class="update-popup-btn" @click="goUpdateLog">查看更新日志</button>
+			<button class="update-popup-btn" @click="goUpdateLog">{{ $t('home.viewChangelog') }}</button>
 		</view>
 	</view>
 
@@ -59,7 +59,7 @@
 			</view>
 			<view class="center">
 				<swiper vertical autoplay interval="3000" duration="300" circular @change="onNoticeChange">
-					<swiper-item v-for="(item, index) in items" :key="index"
+					<swiper-item v-for="(item, index) in (items.length ? items : [$t('home.noNotice')])" :key="index"
 						class="ux-pl-small ux-opacity-8 notice-item-text">
 						{{ formatNoticeContent(item) }}
 					</swiper-item>
@@ -78,9 +78,9 @@
 					:url="f.url">
 					<text class="icon section-icon" :class="f.colorClass">{{ f.icon }}</text>
 					<br>
-					<text class="ux-text">{{ f.name }}</text>
+					<text class="ux-text">{{ $t('home.' + f.key) }}</text>
 					<br>
-					<text class="ux-text-small ux-opacity-8">{{ f.desc }}。</text>
+					<text class="ux-text-small ux-opacity-8">{{ $t('home.' + f.key + 'Desc') }}</text>
 					<br><br>
 					<view class="ux-text-right ux-mr-small">
 						<text class="icon">&#xe5c8;</text>
@@ -96,9 +96,9 @@
 				<navigator v-for="f in row" :key="f.url" class="bento-card" :url="f.url" hover-class="ux-tap">
 					<text class="icon section-icon" :class="f.colorClass">{{ f.icon }}</text>
 					<br>
-					<text class="ux-text">{{ f.name }}</text>
+					<text class="ux-text">{{ $t('home.' + f.key) }}</text>
 					<br>
-					<text class="ux-text-small ux-opacity-8">{{ f.desc }}。</text>
+					<text class="ux-text-small ux-opacity-8">{{ $t('home.' + f.key + 'Desc') }}</text>
 					<br><br>
 					<view class="ux-text-right ux-mr-small">
 						<text class="icon">&#xe5c8;</text>
@@ -109,7 +109,7 @@
 			<view class="bento-tools">
 				<navigator v-for="t in toolFeatures" :key="t.url" class="bento-tool" :url="t.url" hover-class="ux-tap">
 					<text class="icon bento-tool-icon" :class="t.colorClass">{{ t.icon }}</text>
-					<text class="bento-tool-name">{{ t.name }}</text>
+					<text class="bento-tool-name">{{ $t('home.' + t.key) }}</text>
 				</navigator>
 			</view>
 		</view>
@@ -132,7 +132,7 @@
 	export default {
 		data() {
 			return {
-				items: ['暂无公告'],
+				items: [],
 				currentIndex: 0,
 				bannerImages: [],
 				swiperHeight: '0px',
@@ -142,14 +142,14 @@
 				indexStyle: 'bento',
 				// 每个功能入口的数据（key 用于风格布局分组）
 				features: [
-					{ key: 'train', name: '车次', desc: '查询时刻、开行日等信息', icon: '\ue192', colorClass: 'ux-color-purple', url: '/pages/train/query' },
-					{ key: 'station', name: '车站', desc: '查询通过车次、线路等信息', icon: '\ue88a', colorClass: 'ux-color-cyan1', url: '/pages/station/query' },
-					{ key: 'railMap', name: '轨道地图', desc: '浏览铁路线路与沿线车站', icon: '\ue55b', colorClass: 'rail-map-icon', url: '/pages/railMap' },
-					{ key: 'speed', name: '实时测速（旧）', desc: '推荐使用RailVelo进行测速', icon: '\ue55e', colorClass: 'ux-color-brown', url: '/pages/speed/speed' },
-					{ key: 'route', name: '行程 (Beta)', desc: '帮您记录您的美好行程足迹', icon: '\ue1b7', colorClass: 'ux-color-cyan1', url: '/pages/route/route' },
-					{ key: 'emu', name: '动车组', desc: '查询动车组配属和运行交路', icon: '\ue570', colorClass: 'ux-color-orange1', url: '/pages/emu/query' },
-					{ key: 'gallery', name: '列车图鉴', desc: '看见火车迷们拍摄的列车图片', icon: '\ue3b3', colorClass: 'ux-color-green6', url: '/pages/gallery/query' },
-					{ key: 'memorialTicket', name: '纪念票', desc: '生成您的专属纪念车票', icon: '\ue8b8', colorClass: 'ux-color-pink', url: '/pages/ticket/memorial' }
+					{ key: 'train', icon: '\ue192', colorClass: 'ux-color-purple', url: '/pages/train/query' },
+					{ key: 'station', icon: '\ue88a', colorClass: 'ux-color-cyan1', url: '/pages/station/query' },
+					{ key: 'railMap', icon: '\ue55b', colorClass: 'rail-map-icon', url: '/pages/railMap' },
+					{ key: 'speed', icon: '\ue55e', colorClass: 'ux-color-brown', url: '/pages/speed/speed' },
+					{ key: 'route', icon: '\ue1b7', colorClass: 'ux-color-cyan1', url: '/pages/route/route' },
+					{ key: 'emu', icon: '\ue570', colorClass: 'ux-color-orange1', url: '/pages/emu/query' },
+					{ key: 'gallery', icon: '\ue3b3', colorClass: 'ux-color-green6', url: '/pages/gallery/query' },
+					{ key: 'memorialTicket', icon: '\ue8b8', colorClass: 'ux-color-pink', url: '/pages/ticket/memorial' }
 				]
 			};
 		},
@@ -182,9 +182,9 @@
 				return this.items[this.currentIndex] || '';
 			},
 			noticeTitle() {
-				if (this.activeItem.startsWith('[AD]')) return '广告';
-				if (this.activeItem.startsWith('[PSAD]')) return '公益广告';
-				return '公告';
+				if (this.activeItem.startsWith('[AD]')) return this.$t('home.ad');
+				if (this.activeItem.startsWith('[PSAD]')) return this.$t('home.publicAd');
+				return this.$t('home.notice');
 			},
 			isAdTitle() {
 				return this.activeItem.startsWith('[PSAD]');

@@ -2,14 +2,14 @@
 	<view class="ux-bg-grey5 ux-padding" style="min-height:100vh;">
 		
 		<back-header></back-header>
-		<text class="ux-h2">Error</text>
+		<text class="ux-h2">{{ $t('notFound.title') }}</text>
 
 		
 		<view class="ux-padding content-area">
 			<view class="ux-text-center"><br>
 				<text class="ux-h0 ux-text-primary">404</text>
 				<br>
-				<text class="ux-h4 ux-text-dark ux-bold">很抱歉，你来到了没有轨道的荒原...</text>
+				<text class="ux-h4 ux-text-dark ux-bold">{{ $t('notFound.description') }}</text>
 				
 				<br><br><br>
 				
@@ -28,7 +28,7 @@
 			<br>
 
 			<button type="primary" style="background-color:#114598;color:#ffffff;" hover-class="ux-tap"
-				@click="back()">重回正轨</button>
+				@click="back()">{{ $t('notFound.back') }}</button>
 			<br><br>
 		</view>
 		
