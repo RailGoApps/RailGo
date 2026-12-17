@@ -47,6 +47,17 @@
 				nowIcon: uni.getStorageSync("nowIcon") || 'crh',
 				updateLogs: [
 					{
+						version: "v2.1.2 (20102)",
+						date: "2026-12-12",
+						items: [
+							"Feature: 支持多语言切换",
+							"Changed: 优化部分页面加载性能",
+							"Feature: 车站选择页支持显示最近选择的 5 个车站",
+							"Feature: 支持查看部分车站开检停检时间（实验性）",
+							"Fixed: 一些已知问题"
+						]
+					},
+					{
 						version: "v2.1.1 (20101)",
 						date: "2026-11-21",
 						items: [

@@ -76,7 +76,6 @@
 									@click="changeConfigBox({detail:{value:'ONLINE'}},'mode')"></radio>
 							</view>
 						</view>
-						<!-- #ifndef APP-HARMONY -->
 						<view class="ux-th ux-border-radius-large ux-padding ux-ml-small" style="flex:auto;width:1rpx;"
 							:style="modeDisplayLocal" @click="changeConfigBox({detail:{value:'LOCAL'}},'mode')">
 							<text class="ux-text">{{ $t('about.offline') }}</text>
@@ -89,7 +88,6 @@
 									@click="changeConfigBox({detail:{value:'LOCAL'}},'mode')"></radio>
 							</view>
 						</view>
-						<!-- #endif -->
 					</view>
 					<uv-divider></uv-divider>
 					<view hover-class="ux-tap" @click="goIndividuation">
@@ -159,7 +157,7 @@
 								class="icon">&#xe5c8;</text></text>
 					</view>
 				</navigator>
-				<!-- #ifdef APP-PLUS -->
+				<!-- #ifdef APP-PLUS || APP-HARMONY -->
 				<navigator url="/pages/update/db"
 					class="ux-th ux-bg-white ux-border-radius-large ux-padding ux-mt-small">
 					<view class="ux-flex ux-space-between">
@@ -263,9 +261,7 @@
 			// 唯一数据源：独立 mode 键（'network'/'local'），不再依赖 config 对象
 			const storedMode = uni.getStorageSync("mode");
 			// #ifdef APP-HARMONY
-			// 鸿蒙端仅支持在线模式
-			this.config.mode = 'ONLINE';
-			uni.setStorageSync('mode', 'network');
+			this.config.mode = storedMode === 'local' ? 'LOCAL' : 'ONLINE';
 			// #endif
 			// #ifndef APP-HARMONY
 			this.config.mode = storedMode === 'network' ? 'ONLINE' : 'LOCAL';
@@ -329,6 +325,12 @@
 				});
 			},
 			changeConfigBox: function(v, tag) {
+				// #ifdef APP-HARMONY
+				if (tag === 'mode' && v.detail.value === 'LOCAL' && !(uni.getStorageSync('offlineDataVersion') > 0)) {
+					uni.navigateTo({ url: '/pages/oobe/download' });
+					return;
+				}
+				// #endif
 				this.config[tag] = v.detail.value;
 				// 统一写入独立 mode 键（查询链路 / OOBE / App.vue 均读此键）
 				if (tag === 'mode') {

@@ -128,6 +128,7 @@
 
 <script>
 	import { uniGet } from "@/scripts/req.js";
+	import { preloadPages } from "@/scripts/preload.js";
 
 	export default {
 		data() {
@@ -195,6 +196,18 @@
 		},
 		mounted() {
 			this.fetchRemoteData();
+		},
+		onLoad() {
+			if (!uni.getStorageSync('oobe')) return;
+
+			preloadPages([
+				'/pages/train/query',
+				'/pages/station/query',
+				'/pages/emu/query',
+				'/pages/ticket/memorial',
+				'/pages/railMap',
+				'/pages/about/about'
+			]);
 		},
 		onShow() {
 			this.checkUpdatePopup();

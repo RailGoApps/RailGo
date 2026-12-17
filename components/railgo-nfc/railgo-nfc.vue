@@ -1,7 +1,7 @@
 <template>
 	<!-- 右上角 NFC 入口（仅 Android 显示） -->
 	<view v-if="showEntry">
-		<view class="rgnfc-bar" :style="{ top: statusBarHeight + 'px' }">
+		<view class="rgnfc-bar" style="top: calc(var(--status-bar-height, 0px) + 12px);">
 			<view class="rgnfc-entry" hover-class="rgnfc-entry-hover" :hover-stay-time="80" @click="openModal">
 				<view class="rgnfc-entry-glyph"></view>
 			</view>

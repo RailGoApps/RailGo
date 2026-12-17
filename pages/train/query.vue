@@ -37,7 +37,7 @@
 									pointerEvents: isCustomKeyboardEnabled ? 'none' : 'auto'
 								}" 
 								:value="keyword" 
-								:disabled="isCustomKeyboardEnabled" 
+								:disabled="isCustomKeyboardEnabled || isDatePickerOpen"
 								@input="e => { keyword = e.detail.value; fetchPlaceholder(); }"/>
 						</view>
 						<view v-if="shouldShowPlacehold()"
@@ -98,7 +98,7 @@
 			<text class="ux-h6">{{ $t('train.date') }}</text>
 			<view class="ux-bg-white ux-border-radius-small ux-mb-small ux-mt-small">
 				<uni-datetime-picker type="date" v-model="today" start="2007-04-18" end="2099-01-01"
-					@change="inputDate" />
+					@show="onDatePickerShow" @maskClick="isDatePickerOpen = false" @change="inputDate" />
 			</view>
 			
 			<view v-if="selectIndex==1 && isNetworkMode" class="ux-flex ux-align-items-center ux-mb-small">
@@ -140,7 +140,7 @@
 			</view>
 		</view>
 		
-		<view class="train-keyboard" :class="{ 'train-keyboard-open': showKeyboard && selectIndex == 0 && isCustomKeyboardEnabled }" @click.stop>
+		<view class="train-keyboard" :class="{ 'train-keyboard-open': showKeyboard && selectIndex == 0 && isCustomKeyboardEnabled, 'train-keyboard-suspended': isDatePickerOpen }" @click.stop>
 			<view class="keyboard-head">
 				<text class="switch-system" @click="toggleSystemKeyboard">{{ $t('train.systemKeyboard') }}</text>
 			</view>
@@ -223,6 +223,7 @@
 				"isVague": false,
 				"isNetworkMode": false,
 				"showKeyboard": false,
+				"isDatePickerOpen": false,
 				"isCustomKeyboardEnabled": true, 
 				"trainHistory": [],
 				deleteTimer: null,
@@ -328,8 +329,15 @@
 					this.deleteTimer = null;
 				}
 			},
+			onDatePickerShow() {
+				this.isDatePickerOpen = true;
+				this.hideTrainKeyboard();
+				if (this.selectIndex == 0 && !this.isCustomKeyboardEnabled) {
+					uni.hideKeyboard();
+				}
+			},
 			showTrainKeyboard: function() {
-				if (this.isCustomKeyboardEnabled) {
+				if (!this.isDatePickerOpen && this.isCustomKeyboardEnabled) {
 					this.showKeyboard = true;
 					this.placeholderCollapsed = false;
 				}
@@ -422,6 +430,7 @@
 				}
 			},
 			inputDate: function(e) {
+				this.isDatePickerOpen = false;
 				this.date = e.replace("-", "").replace("-", "");
 			},
 			shouldShowPlacehold: function() {
@@ -512,6 +521,10 @@
   visibility: visible;
   pointer-events: auto;
   transition-delay: 0s;
+}
+.train-keyboard-suspended {
+  visibility: hidden;
+  transition: none;
 }
 .keyboard-head {
   display: flex;

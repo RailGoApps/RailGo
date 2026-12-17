@@ -1,0 +1,37 @@
+import { zlib, BusinessError } from '@kit.BasicServicesKit'
+import { fileIo } from '@kit.CoreFileKit'
+import { Unzip, UnzipError, UnzipResult, UnzipOptions } from '../interface.uts'
+
+async function extractZip(zipPath : string, destPath : string) : Promise<void> {
+	try {
+		await fileIo.mkdir(destPath, true)
+	} catch (error) {
+		const mkdirError = error as BusinessError
+		if (mkdirError.code != 13900015 || !(await fileIo.stat(destPath)).isDirectory()) {
+			return Promise.reject(mkdirError)
+		}
+	}
+
+	await zlib.decompressFile(zipPath, destPath)
+}
+
+export const unzip : Unzip = function (options : UnzipOptions) : void {
+	const zipPath = options.zipPath.startsWith('/') ? options.zipPath : UTSHarmony.convert2AbsFullPath(options.zipPath)
+	const destPath = options.destPath.startsWith('/') ? options.destPath : UTSHarmony.convert2AbsFullPath(options.destPath)
+	if (!zipPath.startsWith('/') || !zipPath.toLowerCase().endsWith('.zip') || !destPath.startsWith('/')) {
+		const error : UnzipError = {
+			errCode: 401,
+			errMsg: 'zipPath 须为 ZIP 文件的绝对路径，destPath 须为目录的绝对路径'
+		}
+		options.fail?.(error)
+		return
+	}
+
+	extractZip(zipPath, destPath).then(() => {
+		const result : UnzipResult = { destPath: options.destPath }
+		options.success?.(result)
+	}, (error : BusinessError) => {
+		const result : UnzipError = { errCode: error.code, errMsg: error.message }
+		options.fail?.(result)
+	})
+}

@@ -242,6 +242,9 @@
 <script>
 	import { showLoader, hideLoader } from "@/scripts/loader.js";
 	import RailgoLoader from "@/components/railgo-loader/railgo-loader.vue";
+	// #ifdef APP-HARMONY
+	import { getCacheDirectory } from '@/uni_modules/harmony-sqlite';
+	// #endif
 
 	const TICKET_API = 'https://next.railgo.zenglingkun.cn/api/v2/ticket?ticket=';
 	const BERTH_OPTIONS = [
@@ -440,13 +443,26 @@
 					}
 				});
 			},
-			// 与交路图导出保存一致：运行时判平台，web 端改用浏览器下载
-			saveImageToAlbum(filePath) {
+			async saveImageToAlbum(filePath) {
 				if (String(uni.getSystemInfoSync().uniPlatform || '').indexOf('web') === 0) {
 					hideLoader();
 					this.downloadInBrowser(filePath);
 					return;
 				}
+				// #ifdef APP-HARMONY
+				let fs;
+				try {
+					fs = uni.getFileSystemManager();
+					const pngPath = `${getCacheDirectory()}/railgo-ticket-${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
+					await new Promise((success, fail) => fs.copyFile({ srcPath: filePath, destPath: pngPath, success, fail }));
+					filePath = pngPath;
+				} catch (e) {
+					hideLoader();
+					console.error('准备纪念票相册文件失败', e);
+					uni.showToast({ title: this.$t('ticket.saveToAlbumFailed'), icon: 'none' });
+					return;
+				}
+				// #endif
 				uni.saveImageToPhotosAlbum({
 					filePath,
 					success: () => {
@@ -458,6 +474,9 @@
 					},
 					complete: () => {
 						hideLoader();
+						// #ifdef APP-HARMONY
+						fs.unlink({ filePath, fail: e => console.warn('清理纪念票缓存失败', e) });
+						// #endif
 					}
 				});
 			},

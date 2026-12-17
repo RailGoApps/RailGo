@@ -1,0 +1,44 @@
+// openDatabase
+// executeSql
+// selectSql
+
+export type openDatabaseOptions = {
+	name : string
+	importPath ?: string
+	requireExisting ?: boolean
+	success ?: () => void
+	fail ?: () => void
+}
+
+export type CloseDatabaseOptions = {
+	success ?: () => void
+	fail ?: () => void
+}
+
+/* 异步函数定义 */
+export type OpenDatabase = (options : openDatabaseOptions) => void
+
+
+export type ExecuteSqlOptions = {
+	name : string
+	sql : string
+	success ?: (data : UTSJSONObject[]) => void
+	fail ?: () => void
+}
+
+export type ExecuteSql = (options : ExecuteSqlOptions) => void
+
+
+
+
+export type SelectSql = (options : ExecuteSqlOptions) => void
+
+
+
+export type GetOaidOptions = {
+	success ?: (data : UTSJSONObject) => void
+	fail ?: () => void
+}
+export type GetOaid = (options : GetOaidOptions) => void
+
+

@@ -31,50 +31,41 @@
 		</view>
 
 		<!-- 结果数 -->
-		<view v-if="!loading && searched && modelList.length > 0" class="ux-pl ux-pr ux-pb-small">
+		<view v-if="!loading && searched && !loadError" class="ux-pl ux-pr ux-pb-small">
 			<text class="ux-text-small ux-color-grey2">{{ $t('gallery.modelCount', { count: modelList.length }) }}</text>
 		</view>
 
 		<!-- 瀑布流结果 -->
-		<view v-if="modelList.length > 0 && !loading" class="ux-pl ux-pr" style="padding-bottom: 40rpx;">
-			<custom-waterfalls-flow
-				ref="waterfallsFlowRef"
-				:value="modelList"
-				:key="galleryColumns"
-				:column="galleryColumns"
-				:columnSpace="1.5"
-				:seat="2"
-				@wapperClick="onModelClick"
-				@imageClick="onModelClick"
-			>
-				<!-- #ifdef MP-WEIXIN -->
-				<view class="item" v-for="(item, index) in modelList" :key="index" slot="slot{{index}}">
-					<view class="item-title">{{ item.model_name }}</view>
-					<view class="item-desc">{{ $t('gallery.photoCount', { count: Number(item.total_photos) }) }}</view>
-				</view>
-				<!-- #endif -->
-				<!-- #ifndef MP-WEIXIN -->
-				<template v-slot:default="item">
-					<view class="item">
-						<view class="item-title" style="margin-left: 10rpx;">{{ item.model_name }}</view>
-						<view class="item-desc" style="margin-left: 10rpx;">{{ $t('gallery.photoCount', { count: Number(item.total_photos) }) }}</view>
+		<view v-if="modelList.length > 0 && !loading" class="ux-pl ux-pr model-results">
+			<view class="model-columns">
+				<view v-for="(column, index) in modelColumns" :key="index" class="model-column"
+					:style="{ width: (100 / galleryColumns - 1.5) + '%' }">
+					<view v-for="item in column" :key="item.model_code" class="model-card"
+						:style="{ animationDelay: item.revealDelay + 'ms' }" @click="onModelClick(item)">
+						<image class="model-cover" :src="item.image" mode="widthFix" @error="removeModel(item)" />
+						<view class="item">
+							<view class="item-title">{{ item.model_name }}</view>
+							<view class="item-desc">{{ $t('gallery.photoCount', { count: Number(item.total_photos) }) }}</view>
+						</view>
 					</view>
-				</template>
-				<!-- #endif -->
-			</custom-waterfalls-flow>
+				</view>
+			</view>
 		</view>
 	</view>
 </template>
 
 <script>
 	import { uniGet } from "@/scripts/req";
-	import customWaterfallsFlow from "@/uni_modules/custom-waterfalls-flow/components/custom-waterfalls-flow/custom-waterfalls-flow.vue";
 
 	const API_BASE = 'https://train.idcmoss.cn/api';
 
 	export default {
-		components: {
-			customWaterfallsFlow
+		computed: {
+			modelColumns() {
+				const columns = Array.from({ length: this.galleryColumns }, () => []);
+				this.modelList.forEach((item, index) => columns[index % columns.length].push(item));
+				return columns;
+			}
 		},
 		data() {
 			return {
@@ -128,21 +119,25 @@
 					});
 
 					if (resp && resp.data && resp.data.success && Array.isArray(resp.data.models)) {
-						this.modelList = resp.data.models.map(model => {
-							const firstPhoto = model.reference_photos && model.reference_photos.length > 0
-								? model.reference_photos[0]
+						const models = resp.data.models.flatMap(model => {
+							const totalPhotos = Number(model.total_photos);
+							const cover = Array.isArray(model.reference_photos)
+								? model.reference_photos.find(photo => typeof photo?.thumbnail_url === 'string' && photo.thumbnail_url.trim())
 								: null;
-							return {
-								image: firstPhoto ? firstPhoto.thumbnail_url : '',
+							if (!(totalPhotos > 0) || !cover) return [];
+							return [{
+								image: cover.thumbnail_url.trim(),
 								model_name: model.model_name || model.model_code,
 								model_code: model.model_code,
 								model_type: model.model_type,
 								manufacturer: model.manufacturer,
-								total_photos: model.total_photos || 0,
+								total_photos: totalPhotos,
 								description: model.description || '',
 								id: model.id
-							};
+							}];
 						});
+						const interval = Math.min(100, 1600 / Math.max(1, models.length - 1));
+						this.modelList = models.map((item, index) => ({ ...item, revealDelay: index * interval }));
 					} else {
 						this.modelList = [];
 					}
@@ -153,6 +148,9 @@
 				} finally {
 					this.loading = false;
 				}
+			},
+			removeModel(item) {
+				this.modelList = this.modelList.filter(model => model !== item);
 			},
 			onModelClick(item) {
 				// 保存车型信息到 storage，供 gallery 页面读取
@@ -185,9 +183,36 @@
 		margin-bottom: 24rpx;
 	}
 
+	.model-results {
+		padding-bottom: 40rpx;
+	}
+	.model-columns {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+	.model-card {
+		margin-bottom: 20rpx;
+		overflow: hidden;
+		border-radius: 12rpx;
+		background: #fff;
+		animation: gallery-card-fade 360ms ease-out both;
+	}
+	@keyframes gallery-card-fade {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.model-card { animation: none; }
+	}
+	.model-cover {
+		display: block;
+		width: 100%;
+	}
+
 	/* 瀑布流单项内容 */
 	.item {
-		padding: 10rpx 10rpx 20rpx;
+		padding: 10rpx 20rpx 20rpx;
 		.item-title {
 			line-height: 48rpx;
 			font-size: 26rpx;

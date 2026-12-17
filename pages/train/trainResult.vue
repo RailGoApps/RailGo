@@ -163,14 +163,6 @@
 							                </view>
 							            </button>
 							        </navigator>
-							        <navigator v-if="(carData.diagram || []).length > 0"
-							            :url="'/pages/train/routeDiagram?train='+train" style="flex: 1; margin-left: 10rpx;">
-							            <button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
-							                <view class="ux-flex ux-align-items-center ux-justify-content-center">
-							                    <text style="margin-left: 8rpx;">{{ $t('train.workingDiagram') }}</text>
-							                </view>
-							            </button>
-							        </navigator>
 							    </view>
 							</view>
 						</view>
@@ -183,18 +175,18 @@
 				</view>
 				
 
-				<view v-if="(carData.diagram || []).length > 0 && !diagramRowInline" class="ux-flex" style="margin-top: 24rpx;">
-					<navigator :url="'/pages/train/routeDiagram?train='+train" style="flex: 1;">
-						<button class="ux-color-white ux-bg-primary" size="mini" style="width:100%;">
-							<view class="ux-flex ux-align-items-center ux-justify-content-center">
-								<text class="icon" style="font-size: 24rpx;">&#xe570;</text>
-								<text style="margin-left: 8rpx;">{{ $t('train.workingDiagram') }}</text>
+				<uni-section class="train-workings-heading" :title="$t('train.workings')" type="line"
+					style="background-color: transparent;" title-font-size="28rpx">
+					<template v-slot:right>
+						<navigator v-if="(carData.diagram || []).length > 0"
+							:url="'/pages/train/routeDiagram?train=' + encodeURIComponent(train)" hover-class="ux-tap">
+							<view style="display:flex;align-items:center;justify-content:center;min-height:56rpx;padding:0 24rpx;border-radius:999px;background-color:#dce5f1;">
+								<text class="icon" style="color:#114598;font-size:28rpx;line-height:1;margin-right:6rpx;">&#xe922;</text>
+								<text style="color:#114598;font-size:24rpx;white-space:nowrap;">{{ $t('train.workingDiagram') }}</text>
 							</view>
-						</button>
-					</navigator>
-				</view>
-				<uni-section :title="$t('train.workings')" type="line" style="background-color: transparent;"
-					title-font-size="28rpx"></uni-section>
+						</navigator>
+					</template>
+				</uni-section>
 				<navigator v-for="(item,index) in (carData.diagram || [])" :key="index"
 					:url="'/pages/train/trainResult?keyword='+(item.train_num || item.number)+'&date='+date">
 					<view class="ux-bg-white ux-border-radius ux-mt-small ux-flex">
@@ -254,20 +246,20 @@
 				:style="isWide ? { height: rightPaneHeight + 'px' } : {}">
 				<uni-section :title="$t('train.timetable')" type="line" style="background-color: transparent;"
 					title-font-size="28rpx"></uni-section>
-				<uni-table style="border:none">
+				<uni-table class="train-timetable" style="border:none">
 					<uni-tr style="border:none">
 						<uni-th style="border:none" width="10">
 							<image style="width:1px;height:1px;transform:translateY(10px) scale(40);" mode="aspectFit"
 								src="@/static/station-mark-th.png"></image>
 						</uni-th>
 						<uni-th>{{ $t('train.stationName') }}</uni-th>
-						<uni-th width="70">{{ $t('train.trainNumber') }}</uni-th>
-						<uni-th width="60">{{ $t('train.arrival') }}</uni-th>
-						<uni-th width="60">{{ $t('train.departure') }}</uni-th>
-						<uni-th width="80">{{ $t('train.distance') }}</uni-th>
-						<uni-th width="100">{{ $t('train.averageSpeed') }}</uni-th>
-						<uni-th width="60">{{ $t('train.date') }}</uni-th>
-						</uni-tr>
+						<uni-th>{{ $t('train.trainNumber') }}</uni-th>
+						<uni-th>{{ $t('train.arrival') }}</uni-th>
+						<uni-th>{{ $t('train.departure') }}</uni-th>
+						<uni-th>{{ $t('train.distance') }}</uni-th>
+						<uni-th>{{ $t('train.averageSpeed') }}</uni-th>
+						<uni-th>{{ $t('train.date') }}</uni-th>
+					</uni-tr>
 					<uni-tr v-for="(item,index) in (carData.timetable || [])" :key="index" style="border:none"
 						hover-class="ux-bg-grey5">
 						<uni-td style="border:none">
@@ -713,11 +705,6 @@
 		computed: {
 			displayTabs() {
 				return this.topTabList.map(tab => ({ ...tab, name: this.$t(tab.labelKey) }));
-			},
-			// 担当卡片内的按钮行是否会渲染，决定交路图入口是否需要独立成行
-			diagramRowInline() {
-				const hasCarInfo = ((this.carData.carOwner || '') + (this.carData.runner || '') + (this.carData.car || '')).length > 0;
-				return hasCarInfo && ['G', 'D', 'C', 'K', 'T'].includes(this.carData.numberKind);
 			},
 			/**
 			 * 结合正晚点数据 (this.delay) 和时刻表数据 (this.carData.timetable)
@@ -2783,6 +2770,21 @@
 </style>
 
 <style>
+	.train-workings-heading .uni-section-header {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.train-timetable .uni-table {
+		min-width: 100% !important;
+		table-layout: auto;
+	}
+
+	.train-timetable .uni-table-th,
+	.train-timetable .uni-table-td {
+		white-space: nowrap;
+	}
+
 	@media (min-width: 600px) {
 		.train-car-image { max-width: 680px; margin: 0 auto; }
 	}

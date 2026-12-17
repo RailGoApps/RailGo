@@ -8,7 +8,7 @@ export const TRAIN_KIND_COLOR_MAP = {
 	"6": "#a9dfbf", // 普慢
 	"7": "#a9dfbf", // 普慢
 	"8": "#a9dfbf", // 普慢
-	"V": "#a9dfbf",
+	"V": "#2c6130",
 	"K": "#eeba67", // 快速
 	"N": "#459811", // N
 	"T": "#459811", // 特快

@@ -1,0 +1,30 @@
+{
+  "id": "harmony-unzip",
+  "displayName": "鸿蒙 ZIP 解压",
+  "version": "1.0.0",
+  "description": "将本地 ZIP 文件解压到鸿蒙应用沙箱目录",
+  "keywords": ["HarmonyOS", "ZIP", "解压"],
+  "engines": {
+    "HBuilderX": "^4.32"
+  },
+  "dcloudext": {
+    "type": "uts"
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue2": "n",
+          "vue3": "y"
+        },
+        "App": {
+          "app-android": "n",
+          "app-ios": "n",
+          "app-harmony": "y"
+        }
+      }
+    }
+  }
+}

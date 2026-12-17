@@ -41,6 +41,8 @@
 </template>
 
 <script>
+	import { preloadPages } from "@/scripts/preload.js";
+
 	export default {
 		data() {
 			return {
@@ -50,6 +52,7 @@
 			}
 		},
 		onShow() {
+			preloadPages(['/pages/station/commonSelect?resultPlace=station_query_field']);
 			let selection = uni.getStorageSync("station_query_field");
 			if(!selection){
 				uni.setStorageSync("station_query_field", {name: "北京", telecode: "BJP"});

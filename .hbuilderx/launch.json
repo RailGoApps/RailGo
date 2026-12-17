@@ -7,6 +7,10 @@
             "packageName" : "com.azstudio.railgo",
             "playground" : "custom",
             "type" : "uni-app:app-android"
+        },
+        {
+            "playground" : "standard",
+            "type" : "uni-app:app-harmony"
         }
     ]
 }

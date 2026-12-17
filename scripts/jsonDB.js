@@ -1,5 +1,10 @@
 // @/scripts/jsonDB.js
 
+// #ifdef APP-HARMONY
+import { getHarmonyDataDirectory } from '@/scripts/sqlite.js';
+let loadedHarmonyDirectory;
+// #endif
+
 let db = {};
 let isLoaded = false;
 let isLoading = false;
@@ -20,7 +25,7 @@ export async function loadDB() {
         isLoading = true;
         isLoaded = false;
         
-        // #ifdef APP
+        // #ifdef APP-PLUS
         plus.io.requestFileSystem(plus.io.PRIVATE_DOC, (fs) => {
             fs.root.getFile('railgo.json', { create: false }, (fileEntry) => {
                 fileEntry.file((file) => {
@@ -69,6 +74,35 @@ export async function loadDB() {
         });
         // #endif
 
+        // #ifdef APP-HARMONY
+        const directory = getHarmonyDataDirectory();
+        uni.getFileSystemManager().readFile({
+            filePath: `${directory}/railgo.json`,
+            encoding: 'utf-8',
+            success: ({ data }) => {
+                try {
+                    const parsed = JSON.parse(data);
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                        throw new Error('无效的数据库格式');
+                    }
+                    db = parsed;
+                    loadedHarmonyDirectory = directory;
+                    isLoaded = true;
+                    uni.setStorageSync('dbTable', Object.keys(db._index_trains || {}).length);
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    isLoading = false;
+                }
+            },
+            fail: error => {
+                isLoading = false;
+                reject(error);
+            }
+        });
+        // #endif
+
         // #ifdef H5
         uni.request({
             url: `/data/railgo-db.json`,
@@ -103,6 +137,9 @@ export async function loadDB() {
 
 // 公开的查询方法
 export async function query(tableName, conditionCallback) {
+	// #ifdef APP-HARMONY
+	if (loadedHarmonyDirectory !== getHarmonyDataDirectory()) isLoaded = false;
+	// #endif
 	if (!isLoaded) {
 		try {
 			await loadDB();
@@ -131,6 +168,9 @@ export async function query(tableName, conditionCallback) {
 
 // 主键查询，优化性能
 export async function queryMainKey(tableName, key) {
+	// #ifdef APP-HARMONY
+	if (loadedHarmonyDirectory !== getHarmonyDataDirectory()) isLoaded = false;
+	// #endif
 	if (!isLoaded) {
 		try {
 			await loadDB();

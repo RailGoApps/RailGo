@@ -50,7 +50,7 @@
 
 <script>
 	export default {
-		// #ifdef APP-PLUS
+		// #ifdef APP-PLUS || APP-HARMONY
 		data() {
 			return {
 				"ld": [{
@@ -71,7 +71,7 @@
 			}
 		},
 		// #endif
-		// #ifndef APP-PLUS
+		// #ifndef APP-PLUS || APP-HARMONY
 		data() {
 			return {
 				"ld": [{
@@ -90,8 +90,10 @@
 				let finalMode = this.checked === 'ol' ? 'local' : this.checked;
 				let isOnlyLocal = this.checked === 'ol';
 				
+				// #ifndef APP-HARMONY
 				uni.setStorageSync("mode", finalMode);
 				uni.setStorageSync("oobe", true);
+				// #endif
 				uni.setStorageSync("ol", isOnlyLocal);
 
 				// Check if the selected mode is one of the offline modes
@@ -101,6 +103,9 @@
 					const offlineDataVersion = uni.getStorageSync("offlineDataVersion") || 0;
 					
 					if (offlineDataVersion > 0) {
+						// #ifdef APP-HARMONY
+						uni.setStorageSync('mode', finalMode);
+						// #endif
 						// Database exists, navigate directly to index
 						uni.navigateTo({
 							url: '/pages/index/index'
@@ -125,6 +130,9 @@
 						// #endif
 					}
 				} else {
+					// #ifdef APP-HARMONY
+					uni.setStorageSync('mode', 'network');
+					// #endif
 					uni.navigateTo({
 						url: '/pages/index/index'
 					});
@@ -134,8 +142,10 @@
 				let finalMode = this.checked === 'ol' ? 'local' : this.checked;
 				let isOnlyLocal = this.checked === 'ol';
 				
+				// #ifndef APP-HARMONY
 				uni.setStorageSync("mode", finalMode);
 				uni.setStorageSync("oobe", true);
+				// #endif
 				uni.setStorageSync("ol", isOnlyLocal);
 				
 				uni.navigateTo({

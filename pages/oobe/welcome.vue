@@ -24,6 +24,21 @@
 	</view>
 </template>
 
+<script>
+	import { preloadPages } from '@/scripts/preload.js';
+
+	export default {
+		onLoad() {
+			preloadPages([
+				'/pages/oobe/protocol',
+				'/pages/oobe/privacy',
+				'/pages/oobe/auth',
+				'/pages/oobe/mode'
+			]);
+		}
+	}
+</script>
+
 <style>
 	.primary-button {
 		width: 100rpx;

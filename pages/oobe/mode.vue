@@ -51,7 +51,7 @@
 <script>
 	import { fetchServiceEndpoints, applyFirstServiceSources } from "@/scripts/req.js";
 	export default {
-		// #ifdef APP-PLUS
+		// #ifdef APP-PLUS || APP-HARMONY
 		data() {
 			return {
 				"ld": [{
@@ -72,7 +72,7 @@
 			}
 		},
 		// #endif
-		// #ifndef APP-PLUS
+		// #ifndef APP-PLUS || APP-HARMONY
 		data() {
 			return {
 				"ld": [{
@@ -87,7 +87,9 @@
 		// #endif
 		methods: {
 			finish: function() {
+				// #ifndef APP-HARMONY
 				uni.setStorageSync("mode", this.checked)
+				// #endif
 				uni.setStorageSync("ol", false)
 				if (this.checked == "local" || this.checked == "ol") {
 					if (this.checked == "ol"){
@@ -111,6 +113,9 @@
 					this.$refs.next_add.open();
 					// #endif
 				} else {
+					// #ifdef APP-HARMONY
+					uni.setStorageSync('mode', 'network');
+					// #endif
 					uni.setStorageSync("oobe", true)
 					this.initSourcesAndGo();
 				}
@@ -119,7 +124,9 @@
 
 			},
 			confirmDownloadNow: function() {
+				// #ifndef APP-HARMONY
 				uni.setStorageSync("mode", this.checked)
+				// #endif
 				uni.navigateTo({
 					url: '/pages/oobe/download'
 				})

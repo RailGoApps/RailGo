@@ -1,8 +1,11 @@
 <script>
 	const nauth = false;
-	const version = "2.1.1 Build 20101"
-	const version_number = 36
+	const version = "2.1.2 Build 20102"
+	const version_number = 37
 	import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "./scripts/req";
+	// #ifdef APP-HARMONY
+	import { syncLanguage } from './locale';
+	// #endif
 	// #ifndef H5
 	// #ifndef APP-HARMONY
 	var safeModule = uni.requireNativePlugin("Ionic-Safe");
@@ -161,7 +164,7 @@
 	// 注意：plus.runtime.arguments 单赋值 '' 清空会导致属性永久为空（社区实测），
 	// 必须 null→'' 双重置；onShow 时机可能早于 DCloud 更新 arguments，故延迟读取）
 	function clearSchemeArguments() {
-		// #ifdef APP
+		// #ifdef APP-PLUS
 		try {
 			plus.runtime.arguments = null;
 			plus.runtime.arguments = '';
@@ -170,7 +173,7 @@
 	}
 
 	function processUrlScheme(source) {
-		// #ifdef APP
+		// #ifdef APP-PLUS
 		const urlScheme = plus.runtime.arguments;
 		if (!urlScheme) return;
 		const schemeRegex = /^railgo:\/\/([^\?]+)(\??.*)$/i;
@@ -337,7 +340,7 @@
 					url: '/pages/oobe/welcome'
 				})
 			}
-			// #ifdef APP
+			// #ifdef APP-PLUS
 			// 热启动 scheme 调起（App 已在后台被 railgo:// 再次拉起）：
 			// onNewIntent 到达时 plus.runtime.arguments 才更新，onShow 不可靠，官方通道是 newintent 全局事件
 			plus.globalEvent.addEventListener('newintent', function() {
@@ -345,8 +348,14 @@
 					processUrlScheme('newintent');
 				}, 200);
 			});
+			// #endif
+			// #ifdef APP-PLUS || APP-HARMONY
 			if (uni.getStorageSync('mode') == "local") {
-				await loadDB()
+				try {
+					await loadDB();
+				} catch (error) {
+					console.error('离线数据库加载失败:', error);
+				}
 			}
 			// #endif
 
@@ -354,7 +363,10 @@
 
 		},
 		onShow: function() {
-			// #ifdef APP
+			// #ifdef APP-HARMONY
+			syncLanguage();
+			// #endif
+			// #ifdef APP-PLUS
 			// 冷启动/回前台的 Url Scheme 处理；延迟读取以避开 DCloud 更新 arguments 的时序
 			setTimeout(function() {
 				processUrlScheme('onShow');

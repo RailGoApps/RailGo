@@ -1,0 +1,197 @@
+import {
+	openDatabaseOptions, OpenDatabase, CloseDatabaseOptions, ExecuteSqlOptions, ExecuteSql, SelectSql, GetOaid, GetOaidOptions
+} from '../interface.uts'
+
+import { relationalStore } from '@kit.ArkData';
+import { fileIo } from '@kit.CoreFileKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { abilityAccessCtrl, common } from '@kit.AbilityKit';
+import { identifier } from '@kit.AdsKit';
+
+let store : relationalStore.RdbStore | undefined = undefined;
+let storeName = '';
+
+export function getCacheDirectory() : string {
+	const context = getContext() as common.UIAbilityContext;
+	return context.getApplicationContext().cacheDir;
+}
+
+export function getUserDataDirectory() : string {
+	const context = getContext() as common.UIAbilityContext;
+	return context.getApplicationContext().filesDir;
+}
+
+async function openStore(options : openDatabaseOptions) : Promise<void> {
+	if (store != undefined && storeName == options.name && options.importPath == null) return;
+
+	const context = getContext() as common.UIAbilityContext;
+	const config : relationalStore.StoreConfig = {
+		name: options.name,
+		securityLevel: relationalStore.SecurityLevel.S1
+	};
+	// RDB 以 context.databaseDir/rdb 为默认根目录，先把下载库导入该目录。
+	const directory = context.databaseDir + '/rdb';
+	const path = directory + '/' + options.name;
+	const importPath = options.importPath;
+	if (importPath != null) {
+		if (!(await fileIo.access(directory))) await fileIo.mkdir(directory, true);
+		if (await fileIo.access(path)) await relationalStore.deleteRdbStore(context, options.name);
+		const source = importPath.startsWith('/') ? importPath : UTSHarmony.convert2AbsFullPath(importPath);
+		await fileIo.copyFile(source, path);
+	}
+	if (options.requireExisting == true && !(await fileIo.access(path))) {
+		throw new Error('离线数据库文件不存在');
+	}
+
+	const candidate = await relationalStore.getRdbStore(context, config);
+	try {
+		if (options.requireExisting == true) {
+			const tables = await candidate.querySql("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('trains', 'stations')");
+			try {
+				if (!tables.goToFirstRow() || tables.getLong(0) != 2) throw new Error('离线数据库缺少必要的数据表');
+			} finally {
+				tables.close();
+			}
+		}
+	} catch (error) {
+		await candidate.close();
+		throw new Error((error as Error).message);
+	}
+
+	const previous = store;
+	store = candidate;
+	storeName = options.name;
+	if (previous != undefined) {
+		try {
+			await previous.close();
+		} catch (error) {
+			console.error('关闭旧数据库失败', error);
+		}
+	}
+}
+
+export const openDatabase : OpenDatabase = function (options : openDatabaseOptions) : void {
+	openStore(options).then(() => {
+		options.success?.();
+	}, (error : BusinessError) => {
+		console.error('打开数据库失败', error);
+		options.fail?.();
+	});
+}
+
+export function closeDatabase(options : CloseDatabaseOptions) : void {
+	const previous = store;
+	store = undefined;
+	storeName = '';
+	if (previous == undefined) {
+		options.success?.();
+		return;
+	}
+	previous.close().then(() => {
+		options.success?.();
+	}, (error : BusinessError) => {
+		console.error('关闭数据库失败', error);
+		options.fail?.();
+	});
+}
+
+
+export const executeSql : ExecuteSql = function (options : ExecuteSqlOptions) : void {
+	if (store == undefined) {
+		if (options?.fail)
+			options.fail();
+		return;
+	}
+
+	(store as relationalStore.RdbStore).executeSql(options.sql, (err : BusinessError) => {
+		console.log('sqlite executeSql',options.sql)
+		if (err) {
+			if (options?.fail)
+				options.fail();
+			console.error(`ExecuteSql failed, code is ${err.code},message is ${err.message}`);
+			return;
+		}
+		console.info('Delete table done.');
+
+		if (options?.success)
+			options.success([]);
+
+	})
+
+}
+
+
+export const selectSql : SelectSql = function (options : ExecuteSqlOptions) : void {
+	if (store == undefined) {
+		if (options?.fail)
+			options.fail();
+		return;
+	}
+
+	(store as relationalStore.RdbStore).querySql(options.sql, (err, resultSet) => {
+		console.log('sqlite selectSql',options.sql)
+		if (err) {
+			console.error(`Query failed, code is ${err.code},message is ${err.message}`);
+			options.fail?.();
+			return;
+		}
+		const data : UTSJSONObject[] = [];
+		try {
+			const columns = resultSet.columnNames;
+			while (resultSet.goToNextRow()) {
+				const values = resultSet.getRow();
+				const row : UTSJSONObject = {} as UTSJSONObject;
+				columns.forEach(column => {
+					row[column] = values[column];
+				});
+				data.push(row);
+			}
+		} catch (error) {
+			console.error('读取查询结果失败', error);
+			options.fail?.();
+			return;
+		} finally {
+			resultSet.close();
+		}
+		options.success?.(data);
+	})
+
+}
+
+export const getOaid : GetOaid = function (options : GetOaidOptions) {
+	// 进入页面时，向用户请求授权广告跨应用关联访问权限
+	const context : Context = getContext();
+	const atManager : abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager();
+	let fail = () => {
+		options.fail?.()
+	}
+
+	try {
+		atManager.requestPermissionsFromUser(context, ["ohos.permission.APP_TRACKING_CONSENT"]).then((data) => {
+			if (data.authResults[0] === 0) {
+				console.info('testTag', '%{public}s', 'succeeded in requesting permission');
+				identifier.getOAID((err : BusinessError, data : string) => {
+					if (err.code) {
+						fail();
+						console.error('testTag', '%{public}s', `get oaid failed, error: ${err.code} ${err.message}`);
+					} else {
+						const oaid : string = data;
+						let data_={} as UTSJSONObject
+						data_['oaid']=oaid
+						if (options?.success)
+							options.success(data_)
+					}
+				});
+			} else {
+				fail();
+				console.error('testTag', '%{public}s', 'user rejected');
+			}
+		}).catch((err : BusinessError) => {
+			fail();
+			console.error('testTag', '%{public}s', `request permission failed, error: ${err.code} ${err.message}`);
+		})
+	} catch (err) {
+		fail();
+		console.error('testTag', '%{public}s', `catch err->${err.code}, ${err.message}`);
+	}
+}

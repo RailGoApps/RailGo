@@ -13,10 +13,11 @@ app.$mount()
 
 // #ifdef VUE3
 import { createSSRApp } from 'vue'
-import { i18n, syncLanguage } from './locale'
+import { i18n, syncLanguage, enhanceI18n } from './locale'
 export function createApp() {
   const app = createSSRApp(App)
   app.use(i18n)
+  enhanceI18n()
   syncLanguage()
   return {
     app

@@ -13,10 +13,39 @@
 	</view>
 </template>
 <script>
-import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "@/scripts/req.js";
-	import {
-		loadDB
-	} from "@/scripts/sqlite.js";
+	import { uniGet, fetchServiceEndpoints, applyFirstServiceSources } from "@/scripts/req.js";
+	// #ifdef APP-HARMONY
+	import { unzip } from '@/uni_modules/harmony-unzip';
+	import { getCacheDirectory } from '@/uni_modules/harmony-sqlite';
+	import { installHarmonyDatabase } from '@/scripts/sqlite.js';
+
+	function harmonyFile(method, options) {
+		const fs = uni.getFileSystemManager();
+		return new Promise((success, fail) => fs[method]({ ...options, success, fail }));
+	}
+
+	async function installHarmonyZip(tempFilePath) {
+		const cacheRoot = uni.env?.CACHE_PATH || getCacheDirectory();
+		const cache = `${cacheRoot.replace(/\/$/, '')}/railgo-db-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+		const zipPath = `${cache}/railgo.zip`;
+		await harmonyFile('mkdir', { dirPath: cache, recursive: true });
+		try {
+			await harmonyFile('copyFile', { srcPath: tempFilePath, destPath: zipPath });
+			await installHarmonyDatabase(async destPath => {
+				const exists = await harmonyFile('access', { path: destPath }).then(() => true, () => false);
+				if (exists) await harmonyFile('rmdir', { dirPath: destPath, recursive: true });
+				await new Promise((success, fail) => unzip({ zipPath, destPath, success, fail }));
+			});
+		} finally {
+			await harmonyFile('rmdir', { dirPath: cache, recursive: true }).catch(error => {
+				console.warn('清理下载缓存失败', error);
+			});
+		}
+	}
+	// #endif
+
+	// #ifdef APP-PLUS
+	import { loadDB } from '@/scripts/sqlite.js';
 	const saveFileAsync = (tempFilePath) => {
 		return new Promise((resolve, reject) => {
 			uni.saveFile({
@@ -32,6 +61,7 @@ import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "@/scripts
 			plus.zip.decompress(filePath, targetDir, resolve, reject);
 		});
 	};
+	// #endif
 
 	export default {
 		data() {
@@ -41,7 +71,7 @@ import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "@/scripts
 			}
 		},
 		async onReady() {
-		    // #ifdef APP-PLUS
+		    // #ifdef APP-PLUS || APP-HARMONY
 		    try {
 		        const dbUrlBase = uni.getStorageSync('service_source_update_db') || 'https://gateway.zenglingkun.cn';
 		        const dbUrlResponse = await uniGet(dbUrlBase + "/api/v2/url/db");
@@ -69,29 +99,27 @@ import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "@/scripts
 		            throw new Error("未获取到临时文件路径");
 		        }
 		
-		        // 保存文件
-		        this.err = "正在保存文件...";
-		        const savedFile = await saveFileAsync(downloadResult.tempFilePath);
-		        
-		        // 解压文件
-		        this.err = "正在解压文件...";
-		        await decompressAsync(savedFile.savedFilePath, "_doc/");
-		        
-		        // 获取数据库信息
-		        this.err = "正在获取数据库信息...";
-		        const infoBase = uni.getStorageSync('service_source_update_db') || 'https://gateway.zenglingkun.cn';
-		        const finalInfoResponse = await uniGet(infoBase + "/api/v2/info");
-		        
-		        if (finalInfoResponse.status === 200) {
-		            uni.setStorageSync("offlineDataVersion", finalInfoResponse.data.latest_db);
-		            uni.setStorageSync("offlineDataVersionText", finalInfoResponse.data.db);
-		        } else {
-		            throw new Error("获取数据库信息失败: " + JSON.stringify(finalInfoResponse.data));
+		        this.err = '正在获取数据库信息...';
+		        const finalInfoResponse = await uniGet(dbUrlBase + '/api/v2/info');
+		        if (finalInfoResponse.status !== 200 || !finalInfoResponse.data?.latest_db) {
+		            throw new Error('获取数据库信息失败: ' + JSON.stringify(finalInfoResponse.data));
 		        }
-		
-		        // 加载数据库
-		        this.err = "正在加载数据库...";
+
+		        // #ifdef APP-PLUS
+		        this.err = '正在保存文件...';
+		        const savedFile = await saveFileAsync(downloadResult.tempFilePath);
+		        this.err = '正在解压文件...';
+		        await decompressAsync(savedFile.savedFilePath, '_doc/');
+		        this.err = '正在加载数据库...';
 		        await loadDB();
+		        // #endif
+		        // #ifdef APP-HARMONY
+		        this.err = '正在解压和加载数据库...';
+		        await installHarmonyZip(downloadResult.tempFilePath);
+		        // #endif
+
+		        uni.setStorageSync('offlineDataVersion', finalInfoResponse.data.latest_db);
+		        uni.setStorageSync('offlineDataVersionText', finalInfoResponse.data.db);
 
 		
 		        // 设置完成标志；数据源步骤已移除：云端获取并全部选第一个后进入主页
@@ -101,10 +129,11 @@ import {uniGet, fetchServiceEndpoints, applyFirstServiceSources} from "@/scripts
 		
 		    } catch (e) {
 		        console.error("下载或初始化过程中发生错误:", e);
-		        this.err = "发生错误: " + (e.message || JSON.stringify(e));
+		        const message = e.message || e.errMsg || JSON.stringify(e);
+		        this.err = "发生错误: " + message;
 		        uni.showModal({
 		            title: "错误",
-		            content: "下载或加载数据库失败: " + e.message,
+		            content: "下载或加载数据库失败: " + message,
 		            showCancel: false
 		        });
 		    }

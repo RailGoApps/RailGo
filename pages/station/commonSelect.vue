@@ -10,10 +10,11 @@
 				<input type="text" class="ux-form-input" style="width:100%;margin:0 0;" :placeholder="$t('station.stationPlaceholder')"
 					@input="inputData" v-model="keyword" />
 			</view>
+			<text v-if="!keyword && recentStations.length" class="recent-stations-title">{{ $t('station.recentStations') }}</text>
 			<view class="ux-border-radius">
 			<uni-list>
-				<uni-list-item v-for="(item,index) in stationsList" :key="index" class="ux-bg-white" clickable
-					@click="clickToSelect(item, $event)">
+				<uni-list-item v-for="item in visibleStations" :key="item.telecode || item.name" class="ux-bg-white" clickable
+					@click="clickToSelect(item)">
 					<template v-slot:header>
 						<text class="ux-flex ux-align-items-center ux-flex1">{{ $t('station.stationWithName', { name: item.name }) }}</text>
 					</template>
@@ -44,16 +45,16 @@
 	import {
 		toRaw
 	} from "@vue/reactivity";
-	import {
-		KEYS_STRUCT_STATIONS,
-		KEYS_STRUCT_TRAINS
-	} from "@/scripts/config.js";
-import {uniGet} from "@/scripts/req";
+	import { uniGet } from '@/scripts/req';
+
+	const RECENT_STATIONS_KEY = 'station_recent_selections';
+	const RECENT_STATIONS_LIMIT = 5;
 
 	export default {
 		data() {
 			return {
-				stationsUsed: [],
+				recentStations: [],
+				searchVersion: 0,
 				stationsList: [],
 				keyword: "",
 				badgeLabels: { 客: 'station.tagPassenger', 货: 'station.tagFreight', 高: 'station.tagHighSpeed', 行: 'station.tagLuggage', 运: 'station.tagOperations' },
@@ -67,10 +68,20 @@ import {uniGet} from "@/scripts/req";
 				resultPlace: ""
 			};
 		},
+		computed: {
+			visibleStations() {
+				return this.keyword ? this.stationsList : this.recentStations;
+			}
+		},
 		onLoad(options) {
 			this.resultPlace = options.resultPlace;
-			const mode = uni.getStorageSync("mode");
-			this.fillInData(mode);
+		},
+		onShow() {
+			const saved = uni.getStorageSync(RECENT_STATIONS_KEY);
+			this.recentStations = Array.isArray(saved) ? saved : [];
+		},
+		onHide() {
+			this.resetSearch();
 		},
 		methods: {
 			back: function() {
@@ -78,20 +89,20 @@ import {uniGet} from "@/scripts/req";
 			},
 			inputData: function(e) {
 				this.keyword = e.detail.value;
+				this.stationsList = [];
 				const mode = uni.getStorageSync("mode");
 				this.fillInData(mode);
 			},
 			fillInData: async function(mode) {
-				if (this.keyword == "" || this.keyword == null) {
-					this.stationsList = [];
-					return;
-				}
+				const version = ++this.searchVersion;
+				if (!this.keyword) return;
 				if (mode == "network") {
 					try {
 						const stationBase = uni.getStorageSync('service_source_station') || 'https://data.railgo.zenglingkun.cn';
 						const resp = await uniGet(stationBase + `/api/station/preselect?keyword=${encodeURIComponent(this.keyword)}`);
-						this.stationsList = resp.data;
+						if (version === this.searchVersion) this.stationsList = resp.data;
 					} catch (error) {
+						if (version !== this.searchVersion) return;
 						console.error("网络加载失败", error);
 						uni.showToast({
 							title: this.$t('station.networkLoadFailed'),
@@ -100,7 +111,7 @@ import {uniGet} from "@/scripts/req";
 					}
 				} else { // 本地模式
 					try {
-						this.stationsList = toRaw(await doQuery(
+						const stations = toRaw(await doQuery(
 							"SELECT name, telecode, pinyin, pinyinTriple, type FROM stations WHERE name LIKE '%" + this
 							.keyword + "%' OR pinyin LIKE '%" + this.keyword + "%'", ["name", "telecode", "pinyin", "pinyinTriple", "type"])).sort((a, b) => {
 							if (a.pinyin < b.pinyin) {
@@ -111,7 +122,9 @@ import {uniGet} from "@/scripts/req";
 							}
 							return 0;
 						});
+						if (version === this.searchVersion) this.stationsList = stations;
 					} catch (error) {
+						if (version !== this.searchVersion) return;
 						console.error("本地加载失败", error);
 						uni.showToast({
 							title: this.$t('station.localLoadFailed'),
@@ -120,13 +133,33 @@ import {uniGet} from "@/scripts/req";
 					}
 				}
 			},
-			clickToSelect: function(item, e) {
+			clickToSelect(item) {
+				const saved = uni.getStorageSync(RECENT_STATIONS_KEY);
+				const recent = Array.isArray(saved) ? saved : [];
+				const key = item.telecode || item.name;
+				uni.setStorageSync(RECENT_STATIONS_KEY, [
+					item,
+					...recent.filter(station => (station.telecode || station.name) !== key)
+				].slice(0, RECENT_STATIONS_LIMIT));
 				uni.setStorageSync(this.resultPlace, item);
+				this.resetSearch();
 				uni.navigateBack();
+			},
+			resetSearch() {
+				this.keyword = '';
+				this.stationsList = [];
+				this.searchVersion++;
 			}
 		}
 	}
 </script>
 
-<style>
+<style scoped>
+	.recent-stations-title {
+		display: block;
+		margin: 24rpx 0 12rpx;
+		font-size: 14px;
+		font-weight: 600;
+		color: #505d6c;
+	}
 </style>

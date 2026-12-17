@@ -150,6 +150,9 @@
 						</view>
 					</view>
 				</view>
+				<view v-if="!listSkeleton && ticketTimes.length" class="ux-text-center ux-padding-small ux-mb-small ux-h6 station-reference-banner">
+					<text v-for="item in ticketTimes" :key="item.label" class="ux-bold station-ticket-time">{{ $t(item.label, { minutes: item.minutes }) }}</text>
+				</view>
 				<view v-if="trains.length!=0 && !listSkeleton">
 					<view class="ux-flex station-mobile-controls">
 						<button class="ux-flex1 ux-mr-small ux-bg-primary ux-color-white" size="mini"
@@ -221,8 +224,8 @@
 					<text class="ux-text-small ux-opacity-4">{{ $t('station.dataSource') }}</text>
 				</view>
 			</view>
-            <view class="ux-text-center ux-padding-small ux-mb ux-h6"  v-if="topTabList[selectIndex] && topTabList[selectIndex].name === '大屏'"
-				style="background-color:#e9eef5;border:1px solid #114598;border-radius:10rpx;color:#114598; margin-top: 20rpx">
+            <view class="ux-text-center ux-padding-small ux-mb ux-h6 station-reference-banner"  v-if="topTabList[selectIndex] && topTabList[selectIndex].name === '大屏'"
+				style="margin-top: 20rpx">
 				<text class="ux-bold">{{ $t('station.boardDisclaimer') }}</text>
 			</view>
 			
@@ -474,6 +477,7 @@
 				refreshTimer: null,          // 自动刷新定时器
 				refreshInterval: 180000,     // 3分钟（毫秒）
 				
+				ticketTimes: [],
 				trafficData: null, // 交通数据
 				selectedTrafficTab: 0, // 当前选中的交通选项卡
 				trafficDataLoaded: false, // 标记交通数据是否已加载
@@ -552,6 +556,20 @@
 			},
 			onMainScroll() {
 				if (this.isWide && this.activeTabName === '大屏') this.loadMoreBigScreenData();
+			},
+			async loadTicketTimes(telecode) {
+				if (!telecode) return;
+				try {
+					const { data: result } = await uniGet(`https://next.railgo.zenglingkun.cn/api/v2/ticketTime?telecode=${encodeURIComponent(telecode)}`);
+					if (!result?.success || !result.data) return;
+					const { ticketStart, ticketStop } = result.data;
+					this.ticketTimes = [
+						{ label: 'station.ticketStart', minutes: ticketStart },
+						{ label: 'station.ticketStop', minutes: ticketStop }
+					].filter(item => Number.isFinite(item.minutes));
+				} catch (error) {
+					console.warn('检票时间加载失败', error);
+				}
 			},
 			ensureTrafficData() {
 				if (this.headerSkeleton || this.trafficDataLoaded) return;
@@ -647,6 +665,7 @@
 				this.applySortingAndFiltering();
 				if (this.isWide) this.ensureTrafficData();
 				if (success) {
+					this.loadTicketTimes(this.data.telecode || this.keyword);
 					// 1. 检查是否为客运站
 					const isPassengerStation = Array.isArray(this.data.type) && this.data.type.includes("客");
                     // IMPORTANT: Reset topTabList to default before potentially adding '大屏' and '交通'
@@ -1106,6 +1125,17 @@ let typeMatch = false;
 </script>
 
 <style>
+	.station-reference-banner {
+		background-color: #e9eef5;
+		border: 1px solid #114598;
+		border-radius: 10rpx;
+		color: #114598;
+	}
+	.station-ticket-time {
+		display: inline-block;
+		margin: 0 8rpx;
+	}
+
 	.station-workspace .uni-scroll-view { scrollbar-width: none; }
 	.station-workspace .uni-scroll-view::-webkit-scrollbar { display: none; width: 0; height: 0; }
 	.bs-table-cell { width: 92px; max-width: 100%; margin: 0 auto; }

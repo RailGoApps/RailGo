@@ -4,7 +4,66 @@
 import {uniGet} from "@/scripts/req.js";
 // #endif
 
+// #ifdef APP-HARMONY
+import { openDatabase, selectSql, executeSql, closeDatabase, getUserDataDirectory } from '@/uni_modules/harmony-sqlite';
+
+const harmonySlotKey = 'offlineHarmonySlot';
+let harmonyOperation = Promise.resolve();
+
+export function getHarmonyDataDirectory(slot = uni.getStorageSync(harmonySlotKey)) {
+	const dataRoot = uni.env?.USER_DATA_PATH || getUserDataDirectory();
+	return `${dataRoot.replace(/\/$/, '')}/railgo-offline-${slot === 'b' ? 'b' : 'a'}`;
+}
+
+function runHarmonyOperation(operation) {
+	const result = harmonyOperation.then(operation);
+	harmonyOperation = result.catch(() => {});
+	return result;
+}
+
+function openHarmonyDatabase(slot, importPath) {
+	return new Promise((resolve, reject) => {
+		openDatabase({
+			name: `railgo-${slot}.sqlite`,
+			...(importPath ? { importPath } : {}),
+			requireExisting: true,
+			success: resolve,
+			fail: () => reject(new Error('打开鸿蒙离线数据库失败'))
+		});
+	});
+}
+
+export function installHarmonyDatabase(prepare) {
+	return runHarmonyOperation(async () => {
+		const slot = uni.getStorageSync(harmonySlotKey) === 'a' ? 'b' : 'a';
+		const directory = getHarmonyDataDirectory(slot);
+		await prepare(directory);
+		await openHarmonyDatabase(slot, `${directory}/railgo.sqlite`);
+		uni.setStorageSync(harmonySlotKey, slot);
+	});
+}
+
+function parseHarmonyRows(rows) {
+	return rows.map(row => {
+		for (const key of Object.keys(row)) {
+			const value = row[key];
+			if (typeof value === 'string' && (value.includes('[') || value.includes('{'))) {
+				try { row[key] = JSON.parse(value); } catch (error) {}
+			}
+		}
+		return row;
+	});
+}
+// #endif
+
 export async function loadDB() {
+	// #ifdef APP-HARMONY
+	return runHarmonyOperation(() => {
+		const slot = uni.getStorageSync(harmonySlotKey);
+		if (slot !== 'a' && slot !== 'b') throw new Error('尚未下载鸿蒙离线数据库');
+		return openHarmonyDatabase(slot);
+	});
+	// #endif
 	// #ifdef APP-PLUS
 	await plus.sqlite.openDatabase({
 		name: 'railgo',
@@ -17,6 +76,16 @@ export async function loadDB() {
 }
 
 export async function doQuery(sql, struct) {
+	// #ifdef APP-HARMONY
+	await loadDB();
+	return runHarmonyOperation(() => new Promise((resolve, reject) => {
+		selectSql({
+			name: 'railgo', sql,
+			success: rows => resolve(parseHarmonyRows(rows)),
+			fail: () => reject(new Error('鸿蒙 SQLite 查询失败'))
+		});
+	}));
+	// #endif
 	// #ifdef APP-PLUS
 	if (!plus.sqlite.isOpenDatabase({
 			name: 'railgo',
@@ -76,6 +145,16 @@ export async function doQuery(sql, struct) {
 }
 
 export async function doExecute(sql) {
+	// #ifdef APP-HARMONY
+	await loadDB();
+	return runHarmonyOperation(() => new Promise((resolve, reject) => {
+		executeSql({
+			name: 'railgo', sql,
+			success: () => resolve(true),
+			fail: () => reject(new Error('鸿蒙 SQLite 执行失败'))
+		});
+	}));
+	// #endif
 	// #ifdef APP-PLUS
 	if (!plus.sqlite.isOpenDatabase({
 			name: 'railgo',
@@ -104,6 +183,11 @@ export async function doExecute(sql) {
 }
 
 export async function close() {
+	// #ifdef APP-HARMONY
+	return runHarmonyOperation(() => new Promise((resolve, reject) => {
+		closeDatabase({ success: resolve, fail: () => reject(new Error('关闭鸿蒙离线数据库失败')) });
+	}));
+	// #endif
 	// #ifdef APP-PLUS
 	await plus.sqlite.closeDatabase({
 		name: "railgo"

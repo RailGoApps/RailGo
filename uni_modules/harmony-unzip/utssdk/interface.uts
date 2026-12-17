@@ -1,0 +1,17 @@
+export type UnzipResult = {
+	destPath : string
+}
+
+export type UnzipError = {
+	errCode : number
+	errMsg : string
+}
+
+export type UnzipOptions = {
+	zipPath : string
+	destPath : string
+	success ?: (result : UnzipResult) => void
+	fail ?: (error : UnzipError) => void
+}
+
+export type Unzip = (options : UnzipOptions) => void

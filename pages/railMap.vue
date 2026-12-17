@@ -11,7 +11,6 @@
 			</view>
 		</view>
 		<view v-if="showLines" class="map-lines">
-			<view class="map-list-title"><text>{{ $t('home.railMap') }}</text><text class="map-muted">{{ $t('map.lineCount', filteredLines.length) }}</text></view>
 			<view v-if="linesLoading" class="map-message">{{ $t('map.loadingLines') }}</view>
 			<view v-else-if="linesError" class="map-message" @click="loadLines">{{ $t('map.linesError') }} · {{ $t('map.retry') }}</view>
 			<scroll-view v-else scroll-y :show-scrollbar="false" class="map-line-scroll">
