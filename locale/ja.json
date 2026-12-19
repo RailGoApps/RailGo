@@ -345,6 +345,7 @@
   "train.queryTitle": "列車検索",
   "train.trainNumber": "列車",
   "station.trainNumber": "列車",
+  "station.date": "日付",
   "train.trainNumberPlaceholder": "列車番号",
   "train.originShort": "出発駅",
   "train.destinationShort": "到着駅",

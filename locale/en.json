@@ -345,6 +345,7 @@
   "train.queryTitle": "Train search",
   "train.trainNumber": "Train",
   "station.trainNumber": "Train",
+  "station.date": "Date",
   "train.trainNumberPlaceholder": "Train number",
   "train.originShort": "From",
   "train.destinationShort": "To",

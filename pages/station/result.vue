@@ -429,6 +429,7 @@
 		data() {
 			return {
 				keyword: "",
+				queryDate: '',
 				data: {},
 				headerSkeleton: true,
 				listSkeleton: true,
@@ -502,6 +503,7 @@
 		},
 		onLoad(options) {
 			this.keyword = options.keyword;
+			this.queryDate = options.date || '';
 			this.updateLayout(uni.getSystemInfoSync().windowWidth);
 			const mode = uni.getStorageSync("mode");
 			const c = uni.getStorageSync("search");
@@ -723,7 +725,8 @@
 				if (!this.keyword) return [];
 				try {
 					const v2Base = uni.getStorageSync('service_source_train_v2') || 'https://rg-api.zenglingkun.cn';
-					const resp = await uniGet(v2Base + `/api/v2/getStationTrain?stationTelecode=${encodeURIComponent(this.keyword)}`);
+					const dateParam = this.queryDate ? `&date=${encodeURIComponent(this.queryDate)}` : '';
+					const resp = await uniGet(v2Base + `/api/v2/getStationTrain?stationTelecode=${encodeURIComponent(this.keyword)}${dateParam}`);
 					const result = resp.data;
 					if (!result || result.success !== true || !Array.isArray(result.data)) return [];
 					return result.data.map(item => {

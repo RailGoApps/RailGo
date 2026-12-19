@@ -345,6 +345,7 @@
   "train.queryTitle": "车次查询",
   "train.trainNumber": "车次",
   "station.trainNumber": "车次",
+  "station.date": "日期",
   "train.trainNumberPlaceholder": "车次号码",
   "train.originShort": "发站",
   "train.destinationShort": "到站",
